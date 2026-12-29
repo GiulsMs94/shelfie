@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.1 (29 December 2026)
+
+Shelfie 2.1: calmer colours, clearer cards
+
+### Added
+- "Only Fridge" style button that shows the active place filter and clears it with one tap
+- Number of products next to each group
+
+### Changed
+- The yellow is gone: white cards on a pale page, with light blue as the main colour, in light and dark theme
+- New app icon background to match
+- To buy and expiring soon are now two cards at the top
+- Expiry and "buy again" are shown as labels: red for expired or run out, orange for the next 3 days
+
 ## 2.0 (29 December 2026)
 
 Shelfie 2.0: new look, Italian and English

@@ -1,6 +1,6 @@
 // Shelfie works offline: this file keeps a copy of the app, never of your data.
 // Change the number in the name whenever the list of files changes.
-const CACHE = 'shelfie-v2';
+const CACHE = 'shelfie-v3';
 const FILES = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-512.png', 'gabarito-500.woff2', 'gabarito-700.woff2'];
 
 self.addEventListener('install', e => {
