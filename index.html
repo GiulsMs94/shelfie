@@ -4,179 +4,365 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Shelfie</title>
+<meta name="description" content="Home stock, shopping list and recipes. Scorte di casa, lista della spesa e ricette.">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Shelfie"><meta name="theme-color" content="#ffd23f" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#3d3006" media="(prefers-color-scheme:dark)">
-<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;700&display=swap" rel="stylesheet">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Shelfie">
+<meta name="theme-color" content="#ffd23f" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#17352c" media="(prefers-color-scheme:dark)">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#17140c);--ink:light-dark(#1d1a12,#f8f1dc);--mute:light-dark(#6a6350,#b5ab8f);--top:light-dark(#ffd23f,#3d3006);--topink:light-dark(#1d1a12,#ffe07a);--line:light-dark(#e9e2cc,#383120);--soft:light-dark(#faf5e4,#241f13);--hot:light-dark(#c92a16,#ff8a75);--veg:light-dark(#2f7d3b,#7fc98a);--carb:light-dark(#b87900,#e8b54a);--btn:light-dark(#c92a16,#ff8a75);--btnink:light-dark(#fff,#2b0a04)}
+@font-face{font-family:Gabarito;font-weight:400 599;font-display:swap;src:url(gabarito-500.woff2) format("woff2")}
+@font-face{font-family:Gabarito;font-weight:600 900;font-display:swap;src:url(gabarito-700.woff2) format("woff2")}
+
+/* Colours. Green = things you can do. Red = only things that need attention. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#fff,#0f1e1a);--soft:light-dark(#f0f4ee,#1a2e28);--line:light-dark(#dbe4dc,#2b443c);
+  --ink:light-dark(#12332b,#eef5ea);--mute:light-dark(#55695f,#a3b8ae);
+  --top:light-dark(#ffd23f,#17352c);--topink:light-dark(#12332b,#ffdc63);--glass:light-dark(#fff,#0f1e1a);
+  --go:light-dark(#17584a,#ffd23f);--goink:light-dark(#fff,#12332b);--hot:light-dark(#c2301a,#ff9580);
+  --pro:light-dark(#8b3f7a,#d99acb);--veg:light-dark(#3a8a3c,#86cc86);--carb:light-dark(#c78200,#f0bb4a);--oth:light-dark(#7d8f86,#8aa096);
+  --frigo:#86c9ec;--freezer:#a9b8f5;--dispensa:#f0764a;--lavare:#62cbaa}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+
+/* Base */
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Gabarito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+html:has(dialog[open]){overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Gabarito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
-:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.top :focus-visible{outline-color:var(--topink)}
 .in{max-width:680px;margin:0 auto;padding-inline:16px}
-input,select,textarea{font-size:16px;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-height:46px}
-label.f{display:block;font-size:14px;color:var(--mute);margin-top:12px}label.f>*{color:var(--ink);margin-top:3px}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.b{min-height:48px;border-radius:14px;border:0;background:var(--btn);color:var(--btnink);font-weight:700;padding:10px 18px}
-.b.s{background:var(--soft);color:var(--ink);border:1.5px solid var(--line);font-weight:500}.b.d{background:none;color:var(--hot);border:1.5px solid var(--hot)}.b:disabled{opacity:.5}
-.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.acts .g{flex:1}
-.hint{color:var(--mute);font-size:14px;margin:6px 0}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-<style>
-.top{background:var(--top);color:var(--topink);padding:calc(14px + env(safe-area-inset-top)) 0 18px}
+.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.i.s{width:18px;height:18px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* Fields and buttons */
+input,select,textarea{font-size:16px;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-height:48px}
+input::placeholder,textarea::placeholder{color:var(--mute);opacity:.8}
+input[type=date]{-webkit-appearance:none;appearance:none}
+::file-selector-button{font:inherit;font-weight:700;border:0;border-radius:9px;background:var(--soft);color:var(--ink);padding:5px 12px;margin-right:10px}
+label.f{display:block;font-size:14px;color:var(--mute);margin-top:14px}label.f>*{color:var(--ink);margin-top:4px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;align-items:end}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:14px;border:0;background:var(--go);color:var(--goink);font-weight:700;padding:10px 18px}
+.b.s{background:var(--soft);color:var(--ink)}.b.d{background:none;color:var(--hot);padding-inline:12px}.b:disabled{opacity:.45;cursor:default}
+.b:active:not(:disabled),.st button:active,.seg button:active{filter:brightness(.92)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.acts .g{flex:1}.acts .b{min-width:fit-content}
+.hint{color:var(--mute);font-size:14px;margin:8px 0}
+.err,.hot{color:var(--hot)}.err{margin:10px 0}.err:empty{display:none}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--soft);border-radius:14px;padding:4px}
+.seg button{border:0;background:none;border-radius:10px;min-height:44px;padding:4px 6px;line-height:1.15}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+
+/* Header: four containers standing on a shelf */
+.top{background:var(--top);color:var(--topink);padding:calc(14px + env(safe-area-inset-top)) 0 14px}
 .top .r{display:flex;justify-content:space-between;align-items:center;gap:8px}
 h1{font:700 34px/1.05 Gabarito,sans-serif;margin:0}
 .top p{margin:4px 0 0;font-size:17px}
-.gear{background:none;border:0;width:44px;height:44px;border-radius:12px;margin-right:-10px}
-.pl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px}
-.pl button{background:none;border:2px solid transparent;border-radius:16px;padding:8px 2px;text-align:center;line-height:1.2}
-.pl button[aria-pressed=true]{border-color:currentColor}
-.pl svg{display:block;width:100%;height:76px;margin-bottom:6px}
-.pl b{display:block;font-size:15px;font-weight:700}.pl span{font-size:13px}
+.gear{display:grid;place-items:center;background:none;border:0;width:44px;height:44px;border-radius:12px;margin-right:-8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chips button{display:flex;align-items:center;gap:6px;border:2px solid currentColor;border-radius:99px;background:none;min-height:44px;padding:4px 14px 4px 10px;font-weight:700}
+.pl{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:16px;align-items:start}
+.pl::before{content:"";position:absolute;top:84px;left:-16px;right:-16px;height:9px;background:var(--topink);border-radius:3px}
+.pl button{display:block;background:none;border:0;padding:0;text-align:center;line-height:1.2}
+.pl .art{display:block;width:100%;height:84px;transition:transform .18s}
+.pl button[aria-pressed=true] .art{transform:translateY(-5px)}
+.pl .t{display:block;margin-top:17px;border-radius:12px;padding:6px 2px}
+.pl button[aria-pressed=true] .t{background:var(--topink);color:var(--top)}
+.pl b{display:block;font-size:15px}.pl small{display:block;font-size:13px}
+
+/* Lists */
+main{display:block;padding:16px 0 calc(110px + env(safe-area-inset-bottom))}
+h2{font:700 21px/1.2 Gabarito,sans-serif;margin:28px 0 4px}
+h2.p::before{content:"";display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--c);margin-right:8px}
+.it{display:flex;align-items:center;gap:8px;border-bottom:1.5px solid var(--line);padding:8px 0}
+.it .n{flex:1;display:flex;align-items:center;gap:10px;text-align:left;background:none;border:0;padding:0;min-height:48px}
+.it .n b{display:block;font-weight:500;font-size:17px;line-height:1.2;overflow-wrap:anywhere}
+.it .n small{display:block;font-size:14px;line-height:1.25;color:var(--mute);margin-top:2px}.it .n em{font-style:normal;color:var(--hot);font-weight:700}
+.ci{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--c) 26%,var(--bg))}
+.st{display:flex;align-items:center;flex:none;background:var(--soft);border-radius:14px}
+.st button{display:grid;place-items:center;width:44px;height:46px;border:0;border-radius:14px;background:none}
+.st output{width:50px;text-align:center;font-weight:700;line-height:1.1}.st output small{display:block;font-weight:500;font-size:13px;color:var(--mute)}
+.lv i{display:inline-block;width:8px;height:12px;border-radius:3px;margin:0 1px;background:var(--line)}.lv i.on{background:currentColor}
+.low output{color:var(--hot)}
+.x{display:grid;place-items:center;width:36px;height:44px;border:0;background:none;color:var(--mute);flex:none;margin-right:-8px}
+.ck{appearance:none;-webkit-appearance:none;width:30px;height:30px;min-height:0;flex:none;margin:7px 4px 7px 0;padding:0;border:2px solid var(--mute);border-radius:10px;cursor:pointer}
+.ck:checked{border-color:var(--go);background:var(--go) center/20px no-repeat}
+.ck:checked::after{content:"";display:block;width:7px;height:13px;margin:4px 0 0 9px;border:solid var(--goink);border-width:0 3px 3px 0;transform:rotate(42deg)}
+.done .n b{color:var(--mute)}
+.mv,.dt{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);white-space:nowrap}.mv select,.dt input{color:var(--ink);flex:1}
+.mv,.it+.dt{border-bottom:1.5px solid var(--line);padding:0 0 10px 50px}.it:has(+.mv),.it:has(+.dt){border-bottom:0}
+.addl{display:flex;gap:8px}.addl .b{flex:none}
+.empty{background:var(--soft);border-radius:22px;padding:22px 20px;margin-top:16px}.empty svg.face{width:84px;height:84px;display:block;margin:0 0 10px -6px}.empty h2{margin:0 0 6px}.empty p{margin:0 0 16px}.empty p:last-child{margin:0}
+.note{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:16px;padding:10px 8px 10px 14px;margin-bottom:16px;font-size:15px;line-height:1.3}.note p{flex:1;margin:0}.note .b{min-height:44px;padding:6px 14px}.note .x{margin:0}
+
+/* Use soon */
+.soon{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;margin:8px -16px 16px;padding:0 16px 4px;scrollbar-width:none}.soon::-webkit-scrollbar{display:none}
+.soon button{flex:none;display:flex;align-items:center;gap:10px;max-width:260px;scroll-snap-align:start;scroll-margin-left:16px;text-align:left;border:1.5px solid var(--line);background:none;border-radius:16px;padding:8px 14px 8px 8px;line-height:1.2}
+.soon b,.soon small{display:block}.soon small{font-size:14px;color:var(--hot);font-weight:700}
+#v-casa>h2:first-of-type{margin-top:4px}
+
+/* Chart */
+#gr{margin:0 0 16px}#gr summary{min-height:44px;cursor:pointer;list-style:none}#gr summary::-webkit-details-marker{display:none}
+#gr .h{display:flex;align-items:center;gap:8px;font-weight:700;font-size:21px}#gr .h span{flex:1}#gr .h small{font-weight:500;font-size:14px;color:var(--mute)}
+#gr .i{transition:transform .18s}#gr[open] .h .i{transform:rotate(180deg)}
+.mix{display:flex;gap:3px;height:16px;margin:8px 0}.mix i{flex:var(--n);background:var(--c);border-radius:5px}
+.lg{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px}.lg i{display:inline-block;width:10px;height:10px;border-radius:4px;margin-right:6px;background:var(--c)}
+#grb{margin-top:8px}
+.bar{display:grid;grid-template-columns:24px 8.2em minmax(0,1fr) 1.6em;gap:8px;align-items:center;width:100%;min-height:44px;border:0;background:none;text-align:left;padding:0 8px;border-radius:12px;font-size:15px}
+.bar[aria-pressed=true]{background:var(--soft);font-weight:700}.bar>i{display:block;height:12px;border-radius:4px;background:var(--c)}.bar b{text-align:right}.bar.z{color:var(--mute)}.bar.z b{font-weight:500}
+
+/* Recipes */
+.rc{border:1.5px solid var(--line);border-radius:20px;margin-top:12px;overflow:hidden}
+.rc summary{list-style:none;padding:16px;cursor:pointer}.rc summary::-webkit-details-marker{display:none}
+.rc h3{font:700 20px/1.2 Gabarito,sans-serif;margin:0}.rc summary p{margin:6px 0 0;color:var(--mute);font-size:15px}
+.fx{display:flex;flex-wrap:wrap;gap:2px 14px}.fx span{display:inline-flex;align-items:center;gap:5px}
+.rc .hd{display:flex;align-items:center;gap:12px}.rc .hd>div{flex:1}.rc .hd>.i{transition:transform .18s}.rc[open] .hd>.i{transform:rotate(180deg)}
+.rc .bd{padding:0 16px 16px}.rc h4{margin:18px 0 4px;font-size:17px}.rc ul,.rc ol{margin:0;padding-left:22px}.rc li{margin:6px 0}
+.mc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0 0;text-align:center;background:var(--soft);border-radius:14px;padding:10px 4px}.mc b{display:block;font-size:20px;line-height:1.2}.mc span{font-size:13px;color:var(--mute)}
+.load{display:flex;gap:12px;align-items:center;padding:20px 0}.load i{width:22px;height:22px;flex:none;border-radius:50%;border:3px solid var(--line);border-top-color:var(--go);animation:s 1s linear infinite}@keyframes s{to{transform:rotate(1turn)}}
+
+/* Bottom bar */
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1.5px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav .in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 72px;align-items:center;padding-inline:8px}
+nav button{background:none;border:0;padding:6px 0;min-height:64px;color:var(--mute);font-size:14px;line-height:1.2;white-space:nowrap}
+nav .w{position:relative;display:grid;place-items:center;width:56px;height:30px;margin:0 auto 3px;border-radius:99px}
+nav button[aria-current=page]{color:var(--ink);font-weight:700}nav button[aria-current=page] .w{background:var(--top);color:var(--topink)}
+#nb{position:absolute;top:-3px;right:3px;min-width:20px;height:20px;border-radius:99px;background:var(--hot);color:var(--bg);font:700 13px/20px Gabarito,sans-serif;padding:0 5px}#nb:empty{display:none}
+#fab{display:grid;place-items:center;width:52px;height:52px;min-height:0;margin:auto;padding:0;border-radius:18px;background:var(--go);color:var(--goink)}
+
+/* Sheets */
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:680px;max-height:92dvh;overscroll-behavior:contain;background:var(--bg);color:var(--ink);border-radius:24px 24px 0 0}
+dialog::backdrop{background:#04120dA6}
+dialog>*{padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+.dh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.dh h2{margin:0;font-size:24px}.dh .x{width:44px;margin-right:-10px;color:var(--ink)}
+#iL{margin-top:14px}#iL button{font-size:14px}#iL svg{display:block;width:34px;height:34px;margin:2px auto 4px}
+#iL button[aria-pressed=true] svg{--glass:#fff}
+.pb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px;padding:12px 0;border-bottom:1.5px solid var(--line)}.pb span,.pb .dt{grid-column:1/-1}
+.pv{display:grid;grid-template-columns:minmax(0,1fr) 8.2em;gap:8px;align-items:center;padding:8px 0;border-bottom:1.5px solid var(--line);line-height:1.25}.pv small{color:var(--mute);font-size:14px}
+#dS h3{font:700 19px/1.2 Gabarito,sans-serif;margin:28px 0 8px;padding-top:20px;border-top:1.5px solid var(--line)}#dS h3:first-of-type{border:0;padding:0;margin-top:8px}
+.sw{display:flex;gap:8px;align-items:center;margin-top:12px;line-height:1.3}
+a{color:inherit}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 16px;min-height:48px;display:flex;gap:14px;align-items:center;z-index:20;width:max-content;max-width:92vw;line-height:1.3}#toast button{flex:none;background:none;border:0;font-weight:700;min-height:44px;text-decoration:underline}
+@media (max-width:350px){.st button{width:38px}.st output{width:44px}.it .ci{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
+</head>
+<body>
+<!-- Icon set: 24 px grid, 2 px line, one tinted area (currentColor at 22%) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.8"/><circle cx="8" cy="17" r="2.8"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 8h11v13H9zM15 8V3H4v13h5"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+<symbol id="i-who" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.7-4 3.500-6 7.500-6s6.800 2 7.500 6"/></symbol>
+<symbol id="i-basket" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".22" d="M3.500 10h17l-2 10.500h-13z"/><path d="M7.500 10L11 3.500M16.500 10L13 3.500M9.500 13.500v3.500M14.500 13.500v3.500"/></symbol>
+<symbol id="i-shelf" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".22" d="M4.500 9.500h6V18h-6z"/><path d="M5.500 9.500v-3h4v3M14 4h5.500v14H14zM14 9h5.500M2 18h20M5 18v3M19 18v3"/></symbol>
+<symbol id="i-pot" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".22" d="M5 11h14v6a3.500 3.500 0 0 1-3.500 3.500h-7A3.500 3.500 0 0 1 5 17z"/><path d="M2 11h20M9 7.500c-1.200-1.500 1.200-2.500 0-4M15 7.500c-1.200-1.500 1.200-2.500 0-4"/></symbol>
+<symbol id="i-carne" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".22" d="M13 4c4.500-.5 8 2 8 6 0 5-5.500 10-11.500 10C5.500 20 3 18 3 15c0-2.500 1.800-3.500 4-4.500C9.500 9.300 9.500 4.400 13 4z"/><circle cx="15" cy="9.500" r="2.200"/><path d="M7 15.500c2.500.3 4.500-.5 6-2"/></symbol>
+<symbol id="i-pesce" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".22" d="M2.500 12c3.300-5.800 10-6.500 14-1.500l5-3.500v10l-5-3.500c-4 5-10.700 4.300-14-1.500z"/><path d="M7.500 11v.1M12 9.500c1 1.600 1 3.400 0 5"/></symbol>
+<symbol id="i-legumi" viewBox="0 0 24 24"><path d="M3 7c0 8.500 9.500 14 18 9.500C20.500 8.500 11.500 3.500 3 7zM3 7L1.800 4.500"/><circle fill="currentColor" fill-opacity=".22" cx="8" cy="9.800" r="1.900"/><circle fill="currentColor" fill-opacity=".22" cx="12.400" cy="12" r="2.200"/><circle fill="currentColor" fill-opacity=".22" cx="16.900" cy="14.200" r="1.700"/></symbol>
+<symbol id="i-latticini" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".22" d="M7 13h10v6.500A1.500 1.500 0 0 1 15.500 21h-7A1.500 1.500 0 0 1 7 19.500z"/><path d="M9 3h6M9.500 3v3.500C8 8 7 9.500 7 11.500V13M14.500 3v3.500C16 8 17 9.500 17 11.500V13"/></symbol>
+<symbol id="i-verdura" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".22" d="M9.500 8.500c2-1.500 4.200-1.200 5.700.3s1.800 3.700.3 5.700C13 17.500 8 20 3.500 20.500 4 16 6.500 11 9.500 8.500z"/><path d="M15.200 8.800c-.7-2.300 0-4.300 1.300-5.800M15.200 8.800c2.300.7 4.300 0 5.800-1.300M15.200 8.800L20 4M8.500 12l2 2M7 16l1.500 1.500"/></symbol>
+<symbol id="i-frutta" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".22" d="M12 8.500C9 6.500 4 7.500 4 13c0 4.500 3 8 5.500 8 1 0 1.500-.6 2.500-.6s1.500.6 2.500.6C17 21 20 17.500 20 13c0-5.500-5-6.500-8-4.500z"/><path d="M12 8.500c0-2.500 1.200-4.500 3.500-5.500"/></symbol>
+<symbol id="i-cereali" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".22" d="M5 11.500C2 10 3 4.500 7.500 4.500h9C21 4.500 22 10 19 11.500V18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M9.500 9v3M14.500 9v3"/></symbol>
+<symbol id="i-condimenti" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".22" d="M7.500 9h9l1.500 10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M7.500 9a4.500 5.500 0 0 1 9 0M12 6v.1M10.500 13.500h3"/></symbol>
+<symbol id="i-dolci" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".22" d="M12.500 3.500a8.700 8.700 0 1 0 8 9.500c-1.800.6-3.400-.4-3.500-2.200-2 .2-3.500-1.300-3-3.300-1.500-.5-2.200-2.300-1.500-4z"/><path d="M8.500 9.500v.1M8 14.500v.1M13 13v.1M14 17.500v.1"/></symbol>
+<symbol id="i-bevande" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".22" d="M6.800 13h10.400L16.500 21h-9z"/><path d="M6 8h12l-.8 5M6 8l.8 5M12 8l1.500-5H17"/></symbol>
+<symbol id="i-altro" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".22" d="M4 9h16v11.500H4z"/><path d="M4 9l2.500-5h11L20 9M12 4v5M10 13h4"/></symbol>
+<symbol id="i-lavare" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".22" d="M9 10h5c0 2.500 3 3 3 6v3.500a1.500 1.500 0 0 1-1.500 1.500h-8A1.500 1.500 0 0 1 6 19.500V16c0-3 3-3.500 3-6z"/><path d="M9.500 10V7h4v3M8 3.500h7L17.500 7h-8zM8 3.500L5.500 5.500"/></symbol>
+</defs></svg>
+
 <header class="top"><div class="in">
-  <div class="r"><h1 id="ttl">Shelfie</h1><button class="gear" id="gear" aria-label="Impostazioni e backup"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div>
-  <p id="sum">Caricamento…</p>
+  <div class="r"><h1 id="ttl">Shelfie</h1><button class="gear" id="gear" data-al="settings"><svg class="i"><use href="#i-gear"/></svg></button></div>
+  <p id="sum"></p>
+  <div class="chips" id="chips"></div>
   <div class="pl" id="pl"></div>
 </div></header>
 
-<style>
-main{padding:16px 0 calc(170px + env(safe-area-inset-bottom))}
-h2{font:700 20px/1.2 Gabarito,sans-serif;margin:24px 0 4px}
-.it{display:flex;align-items:center;gap:8px;border-bottom:1.5px solid var(--line);padding:6px 0}
-.it .n{flex:1;text-align:left;background:none;border:0;padding:6px 0;min-height:48px}
-.it .n b{display:block;font-weight:500;font-size:17px;line-height:1.25;overflow-wrap:anywhere}
-.it .n span{font-size:14px;color:var(--mute)}.it .n em,.hot{font-style:normal;color:var(--hot);font-weight:500}
-.st{display:flex;align-items:center;flex:none}
-.st button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--soft);font-size:22px;line-height:1}
-.st output{width:66px;text-align:center;font-weight:700;line-height:1.15;font-size:16px}.st output small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
-.st output.lv{font-size:14px;font-weight:500}
-.low output{color:var(--hot)}
-#gr{border-bottom:1.5px solid var(--line);margin-bottom:14px;padding-bottom:10px}#gr summary{font-weight:700;font-size:20px;min-height:44px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none}#gr summary::-webkit-details-marker{display:none}#gr summary span{font-weight:400;font-size:14px;color:var(--mute)}
-.lg{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px;margin-bottom:6px}.lg i,.bar i{background:var(--c)}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
-.bar{display:grid;grid-template-columns:8.4em minmax(0,1fr) 1.6em;gap:8px;align-items:center;width:100%;min-height:36px;border:0;background:none;text-align:left;padding:0 6px;border-radius:10px;font-size:15px}.bar[aria-pressed=true]{background:var(--soft);font-weight:700}.bar i{display:block;height:16px;border-radius:0 6px 6px 0}.bar b{text-align:right}.bar.z{color:var(--mute)}.bar.z b{font-weight:400}
-.mc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:12px 0 2px;text-align:center}.mc b{display:block;font-size:20px;line-height:1.2}.mc span{font-size:13px;color:var(--mute)}
-.empty{background:var(--soft);border-radius:18px;padding:22px 18px;margin-top:16px}.empty h2{margin-top:0}
-.mv{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);padding:6px 0 10px}.mv select{color:var(--ink);flex:1}.it:has(+.mv){border-bottom:0}.mv{border-bottom:1.5px solid var(--line)}
-.ck{width:28px;height:28px;min-height:0;flex:none;accent-color:var(--hot);margin:8px 6px 8px 0;padding:0}
-.x{width:36px;height:44px;border:0;background:none;color:var(--mute);font-size:20px;flex:none}
-.addl{display:flex;gap:8px;margin-top:4px}.addl .b{flex:none}
-.rc{border:1.5px solid var(--line);border-radius:18px;margin-top:14px;overflow:hidden}
-.rc summary{list-style:none;padding:16px;cursor:pointer;background:var(--soft)}.rc summary::-webkit-details-marker{display:none}
-.rc h3{font:700 20px/1.2 Gabarito,sans-serif;margin:0 0 4px}.rc summary p{margin:4px 0 0;color:var(--mute);font-size:15px}
-.rc .bd{padding:4px 16px 16px}.rc h4{margin:14px 0 4px;font-size:16px}.rc ul,.rc ol{margin:0;padding-left:22px}.rc li{margin:5px 0}
-.err{color:var(--hot);margin:10px 0}
-.load{display:flex;gap:12px;align-items:center;padding:18px 0}.load i{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--hot);animation:s 1s linear infinite}@keyframes s{to{transform:rotate(1turn)}}
-</style>
 <main class="in">
   <section id="v-casa">
-    <details id="gr" open><summary>Cosa c’è da mangiare<span id="grs"></span></summary><div id="grb"></div></details>
-    <input id="q" type="search" placeholder="Cerca" aria-label="Cerca tra le scorte" autocomplete="off">
+    <div class="note" id="bkn" hidden><p id="bkt"></p><button class="b" id="bke" data-t="bkDo"></button><button class="x" id="bkx" data-al="later"><svg class="i s"><use href="#i-x"/></svg></button></div>
+    <div id="soon"></div>
+    <details id="gr"><summary><div class="h"><span data-t="chart"></span><small id="grs"></small><svg class="i"><use href="#i-down"/></svg></div><div id="grm"></div></summary><div id="grb"></div></details>
+    <input id="q" type="search" data-ph="search" data-al="searchL" autocomplete="off" enterkeyhint="search">
     <div id="list"></div>
   </section>
   <section id="v-spesa" hidden>
-    <form class="addl" id="ladd"><input id="lnew" placeholder="es. riso 1 kg, 2 yogurt" aria-label="Aggiungi alla lista" autocomplete="off"><button class="b">Aggiungi</button></form>
+    <form class="addl" id="ladd"><input id="lnew" data-ph="shopPh" data-al="shopAdd" autocomplete="off" enterkeyhint="done"><button class="b" data-t="add"></button></form>
     <div id="shop"></div>
   </section>
   <section id="v-ricette" hidden>
-    <div class="two"><label class="f">Persone<select id="pers"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
-    <label class="f">Tempo<select id="tempo"><option value="15">15 minuti</option><option value="30" selected>30 minuti</option><option value="60">Un’ora</option><option value="0">Senza fretta</option></select></label></div>
-    <label class="f">Voglia di oggi (facoltativo)<input id="voglia" placeholder="es. qualcosa di caldo, un primo" autocomplete="off"></label>
-    <div class="acts"><button class="b g" id="gen">Proponi ricette</button><button class="b s" id="cp">Copia richiesta</button></div>
+    <div class="two"><label class="f" style="margin-top:0"><span data-t="people"></span><select id="pers"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+    <label class="f" style="margin-top:0"><span data-t="time"></span><select id="tempo"><option value="15" data-t="t15"></option><option value="30" selected data-t="t30"></option><option value="60" data-t="t60"></option><option value="0" data-t="t0"></option></select></label></div>
+    <label class="f"><span data-t="mood"></span><input id="voglia" data-ph="moodPh" autocomplete="off"></label>
+    <div class="acts"><button class="b g" id="gen"><svg class="i"><use href="#i-pot"/></svg><span data-t="suggest"></span></button><button class="b s" id="cp"><svg class="i s"><use href="#i-copy"/></svg><span data-t="copyReq"></span></button></div>
     <p class="hint" id="aihint"></p>
-    <details class="rc" id="dish"><summary><h3>Conta un piatto</h3><p>Scrivi cosa ci metti: calorie e macro si calcolano qui, senza AI.</p></summary><div class="bd">
-      <label class="f">Ingredienti e quantità<textarea id="dT" rows="3" placeholder="1 scatoletta di tonno, riso carnaroli 60 g, 2 cucchiai di salsa di soia"></textarea></label>
-      <div id="dR"></div><div class="acts"><button class="b g" id="dG" disabled>Mangiato: scala dalle scorte</button></div></div></details>
+    <details class="rc" id="dish"><summary><div class="hd"><div><h3 data-t="dish"></h3><p data-t="dishP"></p></div><svg class="i"><use href="#i-down"/></svg></div></summary><div class="bd">
+      <label class="f" style="margin-top:0"><span data-t="dishL"></span><textarea id="dT" rows="3" data-ph="dishPh"></textarea></label>
+      <div id="dR"></div><div class="acts"><button class="b g" id="dG" disabled data-t="ate"></button></div></div></details>
     <div id="rec"></div>
     <div id="fav"></div>
   </section>
 </main>
 
-<style>
-nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1.5px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav div{display:grid;grid-template-columns:repeat(3,1fr)}
-nav button{white-space:nowrap;padding:0;background:none;border:0;min-height:60px;color:var(--mute);font-size:14px;font-weight:500}
-nav button[aria-current=page]{color:var(--ink);font-weight:700;box-shadow:inset 0 4px var(--hot)}
-nav svg{display:block;margin:4px auto 2px}nav i{font-style:normal;color:var(--hot)}
-#fab{position:fixed;right:max(16px,calc(50vw - 324px));bottom:calc(76px + env(safe-area-inset-bottom));z-index:6;border-radius:99px;min-height:56px;padding:0 22px;font-size:17px;box-shadow:0 4px 16px #0004}
-dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:680px;max-height:92dvh;background:var(--bg);color:var(--ink);border-radius:24px 24px 0 0}
-dialog::backdrop{background:#0008}
-dialog>*{padding:20px 16px calc(20px + env(safe-area-inset-bottom))}dialog h2{margin:0 0 6px;font-size:24px}
-.ch{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.ch button{border:1.5px solid var(--line);background:none;border-radius:99px;min-height:44px;padding:6px 15px}.ch button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.pb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px;padding:10px 0;border-bottom:1.5px solid var(--line)}.pb span,.dt{grid-column:1/-1}.dt{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);white-space:nowrap}.dt input{color:var(--ink);flex:1}.it:has(+.dt){border-bottom:0}.it+.dt{border-bottom:1.5px solid var(--line);padding:0 0 10px 40px}
-.pv{display:grid;grid-template-columns:minmax(0,1fr) 8.2em;gap:8px;align-items:center;padding:6px 0;border-bottom:1.5px solid var(--line)}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(142px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 16px;min-height:48px;display:flex;gap:14px;align-items:center;z-index:20;width:max-content;max-width:92vw}#toast button{flex:none;background:none;border:0;font-weight:700;min-height:40px;text-decoration:underline}
-</style>
-<button class="b" id="fab">Aggiungi</button>
-<nav aria-label="Sezioni"><div class="in" id="nav">
-<button data-v="casa"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18H6zM6 10h12M9 6v1M9 13v3"/></svg>In casa</button>
-<button data-v="spesa"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9h16l-2 11H6zM8 9l3-6M16 9l-3-6"/></svg>Lista spesa <i id="nb"></i></button>
-<button data-v="ricette"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M5 10h14v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM2 10h20M9 6V3M15 6V3"/></svg>Ricette</button>
+<nav data-al="sections"><div class="in" id="nav">
+<button data-v="casa"><span class="w"><svg class="i"><use href="#i-shelf"/></svg></span><span data-t="navHome"></span></button>
+<button data-v="spesa"><span class="w"><svg class="i"><use href="#i-basket"/></svg><span id="nb"></span></span><span data-t="navShop"></span></button>
+<button data-v="ricette"><span class="w"><svg class="i"><use href="#i-pot"/></svg></span><span data-t="navRec"></span></button>
+<button id="fab" data-al="addProd"><svg class="i"><use href="#i-plus"/></svg></button>
 </div></nav>
 
-<dialog id="dI"><form id="fI">
-  <h2 id="iT">Nuovo prodotto</h2>
-  <label class="f">Nome<input id="iN" autocomplete="off" placeholder="es. latte" enterkeyhint="done"></label>
-  <div class="ch" id="iL" role="group" aria-label="Dove si trova"></div>
-  <div class="two"><label class="f" id="iQw">Quanto ne hai<input id="iQ" inputmode="decimal" autocomplete="off"></label><label class="f" id="iVw" hidden>Quanto ne resta<select id="iV"></select></label>
-  <label class="f">Si misura in<select id="iU"><option value="pz">pezzi</option><option value="conf">confezioni</option><option value="g">grammi</option><option value="kg">chili</option><option value="ml">millilitri</option><option value="l">litri</option><option value="liv">a occhio (pieno, metà…)</option></select></label>
-  <label class="f" id="iMw">Ricompra quando arrivo a<input id="iM" inputmode="decimal" autocomplete="off"></label><label class="f" id="iSw">Scadenza (facoltativa)<input id="iS" type="date"></label><button type="button" class="b s" id="iSb" style="align-self:end;padding-inline:8px">Aggiungi scadenza</button>
+<dialog id="dI" aria-labelledby="iT"><form id="fI" novalidate>
+  <div class="dh"><h2 id="iT"></h2><button type="button" class="x" data-close data-al="close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="seg" id="iB"><button type="button" aria-pressed="true" data-t="oneProd"></button><button type="button" aria-pressed="false" id="toB" data-t="wholeList"></button></div>
+  <label class="f"><span data-t="name"></span><input id="iN" autocomplete="off" data-ph="namePh" enterkeyhint="done"></label>
+  <div class="seg" id="iL" role="group" data-al="where"></div>
+  <div class="two"><label class="f" id="iQw"><span data-t="qty"></span><input id="iQ" inputmode="decimal" autocomplete="off"></label><label class="f" id="iVw" hidden><span data-t="left"></span><select id="iV"></select></label>
+  <label class="f"><span data-t="unit"></span><select id="iU"></select></label>
+  <label class="f" id="iMw"><span data-t="rebuy"></span><input id="iM" inputmode="decimal" autocomplete="off"></label><label class="f" id="iSw"><span data-t="expiry"></span><input id="iS" type="date"></label><button type="button" class="b s" id="iSb" style="margin-top:14px;padding-inline:8px" data-t="addExpiry"></button>
 </div>
-  <label class="f" id="iCw">Categoria (se la cambi, vale anche per i prodotti simili)<select id="iC"></select></label>
-  <p class="err" id="iE"></p>
-  <div class="acts"><button type="button" class="b d" id="iD">Elimina</button><button type="button" class="b s" data-close>Annulla</button><button class="b g">Salva</button></div>
-  <div class="acts" id="iB"><button type="button" class="b s g" id="toB">Inserisci un elenco intero</button></div>
+  <label class="f" id="iCw"><span data-t="catL"></span><select id="iC"></select></label>
+  <p class="err" id="iE" role="alert"></p>
+  <div class="acts"><button type="button" class="b d" id="iD"><svg class="i s"><use href="#i-trash"/></svg><span data-t="del"></span></button><button class="b g" data-t="save"></button></div>
 </form></dialog>
 
-<dialog id="dB"><form id="fB">
-  <h2>Inserisci un elenco</h2>
-  <p class="hint">Una cosa per riga, o separate da virgole. Puoi anche dettarlo con il microfono della tastiera.</p>
-  <textarea id="bT" rows="6" aria-label="Elenco" placeholder="latte 1 l&#10;6 uova&#10;pasta 500 g&#10;detersivo piatti"></textarea>
+<dialog id="dB" aria-labelledby="bH"><form id="fB">
+  <div class="dh"><h2 id="bH" data-t="newProd"></h2><button type="button" class="x" data-close data-al="close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="seg"><button type="button" aria-pressed="false" id="toI" data-t="oneProd"></button><button type="button" aria-pressed="true" data-t="wholeList"></button></div>
+  <p class="hint" data-t="bulkP"></p>
+  <textarea id="bT" rows="5" data-al="wholeList" data-ph="bulkPh"></textarea>
   <div id="bP"></div>
-  <div class="acts"><button type="button" class="b s" data-close>Annulla</button><button class="b g" id="bS" disabled>Aggiungi</button></div>
+  <div class="acts"><button class="b g" id="bS" disabled></button></div>
 </form></dialog>
 
-<dialog id="dC"><form id="fC">
-  <h2>Scala gli ingredienti</h2><p class="hint">Correggi le quantità se ne hai usate di più o di meno.</p>
+<dialog id="dC" aria-labelledby="cH"><form id="fC">
+  <div class="dh"><h2 id="cH" data-t="useUp"></h2><button type="button" class="x" data-close data-al="close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <p class="hint" data-t="useUpP"></p>
   <div id="cL"></div>
-  <div class="acts"><button type="button" class="b s" data-close>Annulla</button><button class="b g">Scala dalle scorte</button></div>
+  <div class="acts"><button class="b g" data-t="useUpB"></button></div>
 </form></dialog>
 
-<dialog id="dS"><form id="fS">
-  <h2>Impostazioni</h2>
-  <label class="f">Allergie e cose da evitare nelle ricette<textarea id="sA" rows="2" placeholder="es. niente funghi"></textarea></label>
-  <label class="f">Cose che hai sempre in casa<textarea id="sB" rows="2"></textarea></label>
-  <div id="sG">
-    <label class="f">Chiave gratuita di Gemini<input id="sK" type="password" autocomplete="off" placeholder="Incolla qui la chiave"></label>
-    <p class="hint">Si crea su <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:inherit">aistudio.google.com/apikey</a>, senza carta di credito. Resta su questo telefono e non entra nel backup.</p>
-    <label class="f">Modello<input id="sM" autocomplete="off" autocapitalize="off"></label>
-    <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" class="ck" id="sO">Proponi da sola, una volta al giorno, quando apro Ricette</label>
-  </div>
-  <div class="acts"><button type="button" class="b s" data-close>Annulla</button><button class="b g">Salva</button></div>
-  <div id="sC"></div>
-  <h2 style="margin-top:28px;font-size:20px">Backup</h2>
+<dialog id="dS" aria-labelledby="sH"><form id="fS">
+  <div class="dh"><h2 id="sH" data-t="settings"></h2><button type="button" class="x" data-close data-al="close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <h3>Lingua / Language</h3>
+  <div class="seg" id="sL"><button type="button" data-lang="it" lang="it">Italiano</button><button type="button" data-lang="en" lang="en">English</button></div>
+  <h3 data-t="backup"></h3>
   <p class="hint" id="sI"></p>
-  <div class="acts"><button type="button" class="b s" id="ex">Esporta backup</button></div>
-  <label class="f">Importa un backup (sostituisce le scorte attuali)<input type="file" id="im" accept=".json,application/json"></label>
-  <p class="hint">Versione 1.2 (21 dicembre)</p>
+  <button type="button" class="b" id="ex" style="width:100%" data-t="export"></button>
+  <label class="f"><span data-t="import"></span><input type="file" id="im" accept=".json,application/json"></label>
+  <h3 data-t="navRec"></h3>
+  <label class="f"><span data-t="avoid"></span><textarea id="sA" rows="2" data-ph="avoidPh"></textarea></label>
+  <label class="f"><span data-t="always"></span><textarea id="sB" rows="2"></textarea></label>
+  <label class="f"><span data-t="key"></span><input id="sK" type="password" autocomplete="off" data-ph="keyPh"></label>
+  <p class="hint"><span data-t="key1"></span> <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a><span data-t="key2"></span></p>
+  <label class="f"><span data-t="model"></span><input id="sM" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+  <label class="sw"><input type="checkbox" class="ck" id="sO"><span data-t="auto"></span></label>
+  <div id="sC"></div>
+  <p class="hint" style="margin-top:28px"><span data-t="autosave"></span><br><span data-t="ver"></span></p>
 </form></dialog>
-<div id="toast" role="status" hidden><span></span><button>Annulla</button></div>
+<div id="toast" role="status" hidden><span></span><button data-t="undo"></button></div>
 
 <script>
 {
+/* ---------- 1. Small helpers ---------- */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const p2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),today=()=>iso(new Date());
-const num=v=>{const n=parseFloat(String(v??'').trim().replace(',','.'));return isFinite(n)?n:NaN},r2=n=>Math.round(n*100)/100,fm=n=>r2(n).toLocaleString('it-IT');
+const num=v=>{const n=parseFloat(String(v??'').trim().replace(',','.'));return isFinite(n)?n:NaN},r2=n=>Math.round(n*100)/100;
 const uid=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const PL={frigo:'Frigo',freezer:'Freezer',dispensa:'Dispensa',lavare:'Per lavare'};
-const LV=['Finito','Quasi finito','Metà','Quasi pieno','Pieno'];
-const STEP={pz:1,conf:1,g:50,kg:.25,ml:100,l:.5,liv:1},MIN={pz:1,conf:1,g:100,kg:.25,ml:200,l:.5,liv:1};
-// parole chiave -> posto e misura: servono solo a precompilare
+const ic=(n,s)=>'<svg class="i'+(s?' s':'')+'" aria-hidden="true"><use href="#i-'+n+'"/></svg>';
+
+/* ---------- 2. Texts, Italian and English ----------
+   Only the interface is translated. Whatever the user typed stays as it is.
+   Saved data uses fixed internal codes (frigo, pz, latticini...), the same in both languages. */
+const pl=(n,one,many)=>n+' '+(n===1?one:many);
+const T={
+it:{loc:'it-IT',ver:'Versione 2.0 (29 dicembre 2026)',
+ pl:{frigo:'Frigo',freezer:'Freezer',dispensa:'Dispensa',lavare:'Per lavare'},inPl:{frigo:'in frigo',freezer:'in freezer',dispensa:'in dispensa',lavare:'tra i prodotti per lavare'},
+ lv:['Finito','Quasi finito','Metà','Quasi pieno','Pieno'],u:{pz:'pz',conf:'conf',g:'g',kg:'kg',ml:'ml',l:'l'},
+ units:{pz:'pezzi',conf:'confezioni',g:'grammi',kg:'chili',ml:'millilitri',l:'litri',liv:'a occhio (pieno, metà…)'},
+ ct:{carne:'Carne',pesce:'Pesce',legumi:'Legumi',latticini:'Uova e latticini',verdura:'Verdura',frutta:'Frutta',cereali:'Pasta, pane, patate',condimenti:'Condimenti',dolci:'Dolci e snack',bevande:'Bevande',altro:'Altro'},
+ gr:{p:'fonti di proteine',v:'verdura e frutta',c:'carboidrati',a:'altro'},
+ base:'olio, sale, pepe, acqua',settings:'Impostazioni',close:'Chiudi',later:'Più tardi',sections:'Sezioni',add:'Aggiungi',save:'Salva',saved:'Salvato',del:'Elimina',undo:'Annulla',
+ navHome:'In casa',navShop:'Spesa',navRec:'Ricette',shopT:'Lista della spesa',addProd:'Aggiungi un prodotto',
+ start:'Segna cosa hai, al resto pensa lei.',nothing:'Non manca niente.',buyN:n=>n+' da comprare',expN:n=>n+' in scadenza',shopN:n=>n?pl(n,'cosa da comprare','cose da comprare'):'Non manca niente.',recN:n=>n?'Con quello che hai in casa.':'Prima servono un po’ di scorte.',
+ prod:n=>pl(n,'prodotto','prodotti'),onList:n=>n+' in lista',soon:'Da usare presto',chart:'Cosa c’è da mangiare',
+ other:'In Altro ci sono i prodotti che non riconosco: tocca la barra e scegli la categoria. Me la ricordo.',
+ search:'Cerca',searchL:'Cerca tra le scorte',emptyT:'Parti dal frigo',emptyP:'Scrivi o detta tutto quello che vedi in un colpo solo: posto e misura li propone l’app, tu correggi dove serve.',emptyB:'Inserisci un elenco',
+ only:c=>'Solo '+c.toLowerCase(),noHit:'Nessun prodotto trovato.',category:'Categoria',done:'finito',rebuyNow:'da ricomprare',less:n=>'Meno '+n,more:n=>'Più '+n,
+ exp:d=>d<0?'scaduto da '+pl(-d,'giorno','giorni'):d===0?'scade oggi':d===1?'scade domani':'scade tra '+d+' giorni',
+ bkDo:'Fai il backup',bkNo:'Non hai ancora un backup: i dati stanno solo su questo telefono.',bkOld:d=>'L’ultimo backup è del '+d+'.',
+ shopPh:'es. riso 1 kg, 2 yogurt',shopAdd:'Aggiungi alla lista',shopP:'Spunta quello che prendi: entra subito tra le scorte con la quantità indicata.',eat:'Da mangiare',wash:'Per lavare',copyList:'Copia lista',listOk:'Lista copiata',
+ allT:'Hai preso tutto',noneT:'Lista vuota',noneP:'Quando qualcosa scende sotto la soglia arriva qui da solo.',taken:'Presi oggi',have:q=>'ne hai '+q,haveL:q=>'ora: '+q,have0:'non ne hai',got:n=>'Preso: '+n,back:n=>'Rimetti in lista: '+n,noBuy:n=>'Non comprare '+n,full:'pieno',took:(a,p,q)=>a+' '+p+', ora '+q,expOn:'Scade il',
+ toStock:(n,a)=>n+': '+a+' nelle scorte',backOk:n=>n+': rimesso in lista',offOk:n=>n+': tolto dalla lista',onOk:n=>n+': aggiunto alla lista',
+ people:'Persone',time:'Tempo',t15:'15 minuti',t30:'30 minuti',t60:'Un’ora',t0:'Senza fretta',mood:'Voglia di oggi (facoltativo)',moodPh:'es. qualcosa di caldo, un primo',suggest:'Proponi ricette',copyReq:'Copia richiesta',
+ dish:'Conta un piatto',dishP:'Calorie e macro calcolati qui, senza AI.',dishL:'Ingredienti e quantità',dishPh:'1 scatoletta di tonno, riso carnaroli 60 g, 2 cucchiai di salsa di soia',ate:'Mangiato: scala dalle scorte',
+ mac:['kcal','proteine','carboidrati','grassi'],per:'a porzione, stima',inAll:k=>' ('+k+' kcal in tutto)',min:n=>n+' minuti',pers:n=>pl(n,'persona','persone'),prot:n=>n+' g di proteine',miss:m=>'Manca: '+m,all:'Hai già tutto',
+ ingr:'Ingredienti',toBuy:'da comprare',steps:'Preparazione',cooked:'L’ho cucinata',missB:'Metti in lista ciò che manca',fav:'Salva ricetta',unfav:'Togli dalle salvate',isFav:'Salvata',favOk:'Ricetta salvata',unfavOk:'Tolta dalle salvate',missOk:'Aggiunti alla lista',
+ h0:'Prima inserisci qualcosa da mangiare tra le scorte.',hKey:'Le scrive Gemini con la tua chiave. Prima quello che scade; i prodotti già scaduti restano fuori.',hNo:'Per averle qui serve la chiave gratuita di Gemini. Senza chiave: “Copia richiesta” e incollala in Claude o Gemini.',
+ look:'Guardo cosa c’è in casa…',ideas:'Proposte di oggi',ideasOn:d=>'Proposte del '+d,aiNote:'Sono scritte da un’AI: controlla le cotture e, se hai allergie, le etichette. Anche i macro sono stime.',favs:'Salvate',
+ eRead:'La risposta non era leggibile. Riprova.',eNone:'Non sono arrivate ricette. Riprova.',eCut:'La risposta è arrivata incompleta. Riprova.',eNet:'Non riesco a collegarmi. Controlla la connessione.',eMute:'Gemini non ha risposto. Riprova.',eKey:'Gemini non accetta la chiave. Controllala nelle impostazioni.',eSays:' Google dice: ',eRef:s=>'Gemini ha rifiutato la richiesta (errore '+s+'). ',
+ eBusy:'In questo momento tutti i modelli gratuiti di Gemini sono sovraccarichi. La tua chiave non c’entra: riprova tra qualche minuto, oppure usa “Copia richiesta”.',eQuota:'Hai finito le richieste gratuite per ora. Riprova più tardi, oppure usa “Copia richiesta”.',eGone:'I modelli di Gemini che conosco non sono più disponibili. Cambia il modello nelle impostazioni.',eAny:'Qualcosa è andato storto. Riprova.',
+ nBusy:'Gemini è affollato, riprovo tra qualche secondo…',nMute:'Il modello non risponde, ne provo un altro…',nNext:'Un modello è affollato, ne provo un altro…',
+ copyNo:'Copia non riuscita',reqOk:'Copiata: incollala in Claude o Gemini',
+ useUp:'Scala gli ingredienti',useUpP:'Correggi le quantità se ne hai usate di più o di meno.',useUpB:'Scala dalle scorte',useNone:'Nessuna quantità da scalare',usedIn:u=>'Usato in '+u,stockOk:'Scorte aggiornate',
+ newProd:'Aggiungi',edit:'Modifica',oneProd:'Un prodotto',wholeList:'Un elenco',name:'Nome',namePh:'es. latte',where:'Dove si trova',qty:'Quanto ne hai',left:'Quanto ne resta',unit:'Si misura in',rebuy:'Ricompra quando arrivo a',expiry:'Scadenza (facoltativa)',addExpiry:'Aggiungi scadenza',catL:'Categoria (se la cambi, vale anche per i prodotti simili)',
+ noName:'Scrivi il nome.',noNum:'Le quantità devono essere numeri, per esempio 1,5.',gone:n=>n+': eliminato',learnt:(n,c,x)=>'Ricordato: '+n+' in '+c.toLowerCase()+(x?', con '+(x===1?'un altro simile':'altri '+x+' simili'):''),
+ bulkP:'Una cosa per riga, o separate da virgole. Puoi anche dettarlo con il microfono della tastiera.',bulkPh:'latte 1 l\n6 uova\npasta 500 g\ndetersivo piatti',addN:n=>'Aggiungi '+pl(n,'prodotto','prodotti'),placeOf:n=>'Posto di '+n,catOf:n=>'Categoria di '+n,bulkOk:n=>pl(n,'prodotto inserito','prodotti inseriti'),
+ part:n=>'totale parziale: '+(n===1?'1 ingrediente non è contato':n+' ingredienti non sono contati'),total:'totale del piatto',grams:'scrivi quanti grammi',unk:'non lo conosco, non è contato',avg:'Valori medi: per la precisione vale l’etichetta.',notIn:'Questi ingredienti non sono tra le scorte',
+ backup:'Backup',export:'Esporta backup',import:'Importa un backup (sostituisce le scorte attuali)',bk1:'I dati stanno solo su questo telefono. ',bkLast:d=>'Ultimo backup: '+d+'.',bk0:'Non hai ancora fatto un backup.',bkOk:'Backup esportato',bkFail:'Backup non esportato',impOk:n=>pl(n,'prodotto importato','prodotti importati'),impNo:'Questo file non è un backup di Shelfie',
+ avoid:'Allergie e cose da evitare',avoidPh:'es. niente funghi',always:'Cose che hai sempre in casa',key:'Chiave gratuita di Gemini',keyPh:'Incolla qui la chiave',key1:'Si crea su',key2:', senza carta di credito. Resta su questo telefono e non entra nel backup.',model:'Modello',auto:'Proponi da sola, una volta al giorno, quando apro Ricette',autosave:'Le modifiche si salvano da sole.',
+ cats:'Categorie scelte da te',catsP:'Togline una per tornare a quella automatica.',forget:n=>'Dimentica '+n,noMem:'Memoria del telefono non disponibile: i dati non restano salvati',broken:'Non riesco a leggere i dati salvati. Ne ho messo da parte una copia: importa il tuo ultimo backup.'},
+en:{loc:'en-GB',ver:'Version 2.0 (29 December 2026)',
+ pl:{frigo:'Fridge',freezer:'Freezer',dispensa:'Pantry',lavare:'Cleaning'},inPl:{frigo:'in the fridge',freezer:'in the freezer',dispensa:'in the pantry',lavare:'with the cleaning products'},
+ lv:['Empty','Nearly empty','Half','Nearly full','Full'],u:{pz:'pcs',conf:'packs',g:'g',kg:'kg',ml:'ml',l:'l'},
+ units:{pz:'pieces',conf:'packs',g:'grams',kg:'kilos',ml:'millilitres',l:'litres',liv:'by eye (full, half…)'},
+ ct:{carne:'Meat',pesce:'Fish',legumi:'Pulses',latticini:'Eggs and dairy',verdura:'Vegetables',frutta:'Fruit',cereali:'Pasta, bread, potatoes',condimenti:'Condiments',dolci:'Sweets and snacks',bevande:'Drinks',altro:'Other'},
+ gr:{p:'protein sources',v:'vegetables and fruit',c:'carbs',a:'other'},
+ base:'oil, salt, pepper, water',settings:'Settings',close:'Close',later:'Later',sections:'Sections',add:'Add',save:'Save',saved:'Saved',del:'Delete',undo:'Undo',
+ navHome:'At home',navShop:'Shopping',navRec:'Recipes',shopT:'Shopping list',addProd:'Add a product',
+ start:'Note what you have, Shelfie does the rest.',nothing:'Nothing is missing.',buyN:n=>n+' to buy',expN:n=>n+' to use soon',shopN:n=>n?pl(n,'thing to buy','things to buy'):'Nothing is missing.',recN:n=>n?'With what you have at home.':'Add some food to your stock first.',
+ prod:n=>pl(n,'product','products'),onList:n=>n+' on the list',soon:'Use soon',chart:'What there is to eat',
+ other:'Other holds the products I don’t recognise: tap the bar and pick a category. I’ll remember it.',
+ search:'Search',searchL:'Search your stock',emptyT:'Start with the fridge',emptyP:'Type or dictate everything you see in one go: the app suggests place and unit, you fix what needs fixing.',emptyB:'Add a list',
+ only:c=>'Only '+c.toLowerCase(),noHit:'No products found.',category:'Category',done:'empty',rebuyNow:'to buy again',less:n=>'Less '+n,more:n=>'More '+n,
+ exp:d=>d<0?'expired '+pl(-d,'day','days')+' ago':d===0?'expires today':d===1?'expires tomorrow':'expires in '+d+' days',
+ bkDo:'Back up',bkNo:'You have no backup yet: your data lives only on this phone.',bkOld:d=>'Your last backup is from '+d+'.',
+ shopPh:'e.g. rice 1 kg, 2 yogurts',shopAdd:'Add to the list',shopP:'Tick what you take: it goes straight into your stock with the amount shown.',eat:'Food',wash:'Cleaning',copyList:'Copy list',listOk:'List copied',
+ allT:'You got everything',noneT:'The list is empty',noneP:'When something runs low it shows up here by itself.',taken:'Taken today',have:q=>'you have '+q,haveL:q=>'now: '+q,have0:'you have none',got:n=>'Taken: '+n,back:n=>'Put back on the list: '+n,noBuy:n=>'Don’t buy '+n,full:'full',took:(a,p,q)=>a+' '+p+', now '+q,expOn:'Expires on',
+ toStock:(n,a)=>n+': '+a+' in stock',backOk:n=>n+': back on the list',offOk:n=>n+': off the list',onOk:n=>n+': added to the list',
+ people:'People',time:'Time',t15:'15 minutes',t30:'30 minutes',t60:'One hour',t0:'No rush',mood:'In the mood for (optional)',moodPh:'e.g. something warm, a soup',suggest:'Suggest recipes',copyReq:'Copy request',
+ dish:'Count a dish',dishP:'Calories and macros worked out here, no AI.',dishL:'Ingredients and amounts',dishPh:'1 can of tuna, rice 60 g, 2 tablespoons of soy sauce',ate:'Eaten: take it off the stock',
+ mac:['kcal','protein','carbs','fat'],per:'per serving, estimate',inAll:k=>' ('+k+' kcal in all)',min:n=>n+' minutes',pers:n=>pl(n,'person','people'),prot:n=>n+' g of protein',miss:m=>'Missing: '+m,all:'You have everything',
+ ingr:'Ingredients',toBuy:'to buy',steps:'Method',cooked:'I cooked it',missB:'Put what’s missing on the list',fav:'Save recipe',unfav:'Remove from saved',isFav:'Saved',favOk:'Recipe saved',unfavOk:'Removed from saved',missOk:'Added to the list',
+ h0:'Add some food to your stock first.',hKey:'Written by Gemini with your key. What expires first comes first; expired products stay out.',hNo:'To get them here you need a free Gemini key. Without one: “Copy request” and paste it into Claude or Gemini.',
+ look:'Looking at what you have…',ideas:'Today’s ideas',ideasOn:d=>'Ideas from '+d,aiNote:'Written by an AI: check cooking times and, if you have allergies, the labels. Macros are estimates too.',favs:'Saved',
+ eRead:'The answer could not be read. Try again.',eNone:'No recipes arrived. Try again.',eCut:'The answer arrived incomplete. Try again.',eNet:'Can’t connect. Check your connection.',eMute:'Gemini did not answer. Try again.',eKey:'Gemini rejects the key. Check it in Settings.',eSays:' Google says: ',eRef:s=>'Gemini refused the request (error '+s+'). ',
+ eBusy:'All the free Gemini models are overloaded right now. Your key is fine: try again in a few minutes, or use “Copy request”.',eQuota:'You have used up the free requests for now. Try again later, or use “Copy request”.',eGone:'The Gemini models I know are no longer available. Change the model in Settings.',eAny:'Something went wrong. Try again.',
+ nBusy:'Gemini is busy, trying again in a few seconds…',nMute:'The model isn’t answering, trying another…',nNext:'One model is busy, trying another…',
+ copyNo:'Could not copy',reqOk:'Copied: paste it into Claude or Gemini',
+ useUp:'Take off ingredients',useUpP:'Fix the amounts if you used more or less.',useUpB:'Take off the stock',useNone:'No amounts to take off',usedIn:u=>'Used, in '+u,stockOk:'Stock updated',
+ newProd:'Add',edit:'Edit',oneProd:'One product',wholeList:'A list',name:'Name',namePh:'e.g. milk',where:'Where it is',qty:'How much you have',left:'How much is left',unit:'Measured in',rebuy:'Buy again when down to',expiry:'Expiry date (optional)',addExpiry:'Add expiry date',catL:'Category (a change also applies to similar products)',
+ noName:'Write the name.',noNum:'Amounts must be numbers, for example 1.5.',gone:n=>n+': deleted',learnt:(n,c,x)=>'Remembered: '+n+' in '+c.toLowerCase()+(x?', with '+x+' more like it':''),
+ bulkP:'One thing per line, or separated by commas. You can also dictate it with the keyboard microphone.',bulkPh:'milk 1 l\n6 eggs\npasta 500 g\ndish soap',addN:n=>'Add '+pl(n,'product','products'),placeOf:n=>'Place of '+n,catOf:n=>'Category of '+n,bulkOk:n=>pl(n,'product added','products added'),
+ part:n=>'partial total: '+pl(n,'ingredient is','ingredients are')+' not counted',total:'total for the dish',grams:'write how many grams',unk:'unknown, not counted',avg:'Average values: the label is more precise.',notIn:'These ingredients are not in your stock',
+ backup:'Backup',export:'Export backup',import:'Import a backup (replaces the current stock)',bk1:'Your data lives only on this phone. ',bkLast:d=>'Last backup: '+d+'.',bk0:'You have not made a backup yet.',bkOk:'Backup exported',bkFail:'Backup not exported',impOk:n=>pl(n,'product imported','products imported'),impNo:'This file is not a Shelfie backup',
+ avoid:'Allergies and things to avoid',avoidPh:'e.g. no mushrooms',always:'Things you always have',key:'Free Gemini key',keyPh:'Paste the key here',key1:'Create it at',key2:', no credit card needed. It stays on this phone and is not in the backup.',model:'Model',auto:'Suggest by itself, once a day, when I open Recipes',autosave:'Changes save by themselves.',
+ cats:'Categories you chose',catsP:'Remove one to go back to the automatic category.',forget:n=>'Forget '+n,noMem:'Phone storage is not available: data will not be kept',broken:'Your saved data could not be read. A copy was set aside: import your last backup.'}};
+let lg='it';
+const tr=(k,...a)=>{const v=T[lg][k];return typeof v==='function'?v(...a):v};
+const fm=n=>r2(n).toLocaleString(T[lg].loc),dec=v=>lg==='it'?String(v??'').replace('.',','):String(v??'');
+const dat=s=>new Date(s+'T12:00').toLocaleDateString(T[lg].loc,{day:'numeric',month:'long'});
+
+/* ---------- 3. Recognising products ----------
+   Keywords only pre-fill place, unit and category. Each table has an Italian and an
+   English version; the current language is tried first, then the other one. */
+const PLK=['frigo','freezer','dispensa','lavare'];
+const STEP={pz:1,conf:1,g:50,kg:.25,ml:100,l:.5,liv:1},MIN={pz:1,conf:1,g:100,kg:.25,ml:200,l:.5,liv:1},DQ={g:500,kg:1,ml:500,l:1,pz:1,conf:1,liv:4};
+const nz=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\b[yij]o+u?gh?urt[hs]?\b/g,'yogurt');
+const first=(it,en,s)=>{const f=a=>a.find(d=>d[0].test(s));return lg==='en'?f(en)||f(it):f(it)||f(en)};
 const DICT=[
  [/surgelat|gelat[oi]\b|ghiaccio|bastoncini|piselli surg/,'freezer','conf'],
  [/bucato|lavatrice|ammorbidente|candeggina|anticalcare|sgrassatore|brillantante|lavapavimenti|sapone|bagnoschiuma|shampoo|balsamo|dentifricio|alcol|detersiv|detergente|amuchina|sbiancante|smacchiatore|vetri/,'lavare','liv'],
@@ -189,12 +375,22 @@ const DICT=[
  [/uov|yogurt|mozzarell|zucchin|carot|melanzan|peperon|pomodor|limon|mel[ae]\b|per[ae]\b|aranc|cetriol|finocch|lattug|insalat|broccol|cavol|porr|sedano|avocado/,'frigo','pz'],
  [/pollo|manzo|macinato|salmone|pesce|prosciutt|speck|pancetta|guanciale|salame|formaggi|parmigian|grana|pecorino|feta|ricotta|burro|spinac|fung|tofu|salsicc|bresaola|gorgonzola|stracchino/,'frigo','g'],
  [/maionese|ketchup|senape|marmellata|pesto/,'frigo','liv']];
-const guess=n=>{const s=nz(n),d=DICT.find(d=>d[0].test(s));return d?{l:d[1],u:d[2]}:{l:'dispensa',u:'pz'}};
-// tipo di alimento: [nome, gruppo]; vince la prima regola che corrisponde
-const CT={carne:['Carne','p'],pesce:['Pesce','p'],legumi:['Legumi','p'],latticini:['Uova e latticini','p'],verdura:['Verdura','v'],frutta:['Frutta','v'],cereali:['Pasta, pane, patate','c','Pasta e pane'],condimenti:['Condimenti','a'],dolci:['Dolci e snack','a'],bevande:['Bevande','a'],altro:['Altro','a']},CX=['condimenti','dolci','bevande','altro'];
-const GR={p:['fonti di proteine','--hot'],v:['verdura e frutta','--veg'],c:['carboidrati','--carb'],a:['altro','--mute']};
-// nome ripulito: minuscole, niente accenti, una sola grafia per yogurt
-const nz=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\b[yij]o+u?gh?urt[hs]?\b/g,'yogurt');
+const DICT_EN=[
+ [/frozen|ice ?cream|\bice\b|fish (fingers|sticks)/,'freezer','conf'],
+ [/laundry|detergent|softener|bleach|descaler|degreaser|rinse aid|cleaner|\bsoap|shower gel|shampoo|conditioner|toothpaste|rubbing alcohol|disinfectant|stain remover|washing.up/,'lavare','liv'],
+ [/sponge|toilet (paper|roll)|kitchen roll|paper towel|bin bag|trash bag|garbage bag|dishwasher tab|\bcloths|gloves|tissues|wipes|tampon/,'lavare','conf'],
+ [/\btuna|chopped tomato|canned|tinned|passata|chickpea|\bbeans|\bpeas\b|lentil|sweetcorn|(?<!pop )\bcorn\b|cracker|biscuit|cookie|cereal|stock cube|broth|yeast|chocolate/,'dispensa','conf'],
+ [/pasta|spaghetti|noodle|\brice\b|flour|sugar|couscous|spelt|barley|polenta|breadcrumb|quinoa|\boats?\b|oatmeal/,'dispensa','g'],
+ [/peanut butter|\boil\b|vinegar|\bsalt\b|\bpepper\b(?!s)|coffee|\btea\b|spice|oregano|honey|\bsoy|curry|paprika/,'dispensa','liv'],
+ [/potato|onion|garlic|banana/,'dispensa','pz'],
+ [/\bmilk\b|\bcream\b(?! cheese)|juice/,'frigo','l'],
+ [/\beggs?\b|yogurt|mozzarella|zucchini|courgette|carrot|eggplant|aubergine|peppers|bell pepper|tomato|lemon|\blime|apple|\bpears?\b|orange|cucumber|fennel|lettuce|salad|broccoli|cabbage|cauliflower|leek|celery|avocado/,'frigo','pz'],
+ [/chicken|turkey|beef|mince|pork|salmon|\bfish\b|prawn|shrimp|\bham\b|bacon|salami|sausage|cheese|parmesan|cheddar|\bfeta\b|ricotta|butter|spinach|mushroom|tofu/,'frigo','g'],
+ [/mayo|ketchup|mustard|\bjam\b|pesto/,'frigo','liv']];
+const guess=n=>{const d=first(DICT,DICT_EN,nz(n));return d?{l:d[1],u:d[2]}:{l:'dispensa',u:'pz'}};
+// Food categories: code -> nutrition group. Order = order on screen.
+const CT={carne:'p',pesce:'p',legumi:'p',latticini:'p',verdura:'v',frutta:'v',cereali:'c',condimenti:'a',dolci:'a',bevande:'a',altro:'a'},CX=['condimenti','dolci','bevande','altro'];
+const GR={p:'--pro',v:'--veg',c:'--carb',a:'--oth'};
 const CR=[[/yogurt|\bskyr|\bkefir/,'latticini'],
 [/burger veg|vegetal[ei] burger|hamburger (di )?(ceci|soia|veg|lenticchi)/,'legumi'],
 [/latte di (mandorl|avena|riso)|^succ|^birr|^vin[oi]\b|prosecco|spumante|coca.?cola|\bcola\b|aranciata|^acqua|spremuta|bibit|^te\b|^the\b|^caff|tisan|camomill|^bevanda (di|all)|energy drink|kombucha/,'bevande'],
@@ -207,215 +403,259 @@ const CR=[[/yogurt|\bskyr|\bkefir/,'latticini'],
 [/pasta|spaghett|\bpenne|fusilli|rigaton|tagliatell|linguin|farfalle|orecchiett|trofie|\briso\b|risott|farina|semol|amido|maizena|cous ?cous|bulgur|farro|orzo|polenta|pangratt|quinoa|avena|\bpane\b|panin|piadin|tortill|focacc|ciabatt|cracker|fette biscott|cereali|corn ?flakes|muesli|granola|gallette|patat|gnocc|pizza|grissin|tarall|crostin|tortellin|raviol|lasagn|cannellon|pancarr|noodle/,'cereali'],
 [/\bmel[ae]\b|\bper[ae]\b|banan|aranc|mandarin|clementin|limon|\blime\b|fragol|kiwi|\buva\b|uvetta|pesch[ea]|\bpesca\b|nettarin|albicocc|prugn|susin|ananas|mirtill|lampon|\bmango\b|papaya|melone|anguria|pompelm|ciliegi|cachi|melogran|melagran|datter|\bfich[io]\b|castagn|\bcocco\b|frutta|frutti/,'frutta'],
 [/zucch|zucca|carot|melanzan|peperon|pomodor|pelati|passata|polpa|cetriol|finocch|lattug|insalat|broccol|cavol|\bporr|sedano|avocado|spinac|\bfung|champignon|cipoll|\baglio|fagiolin|asparag|carciof|radicchi|rucola|bietol|barbabietol|\bmais\b|verdur|minestron|verza|\brap[ae]\b|ravanell|scalogn|catalogna|cicoria|friariell|puntarell|germogl|basilico|prezzemolo|menta/,'verdura']];
-const base=n=>{const t=nz(n),d=CR.find(d=>d[0].test(t));return d?d[1]:'altro'};
-// parole che contano nel nome, senza la vocale finale: mela e mele diventano uguali
-const SW=new Set('di da del della dello dei delle degli al allo alla ai agli alle con senza e ed in il lo la le gli per un una bio confezione pacco'.split(' '));
-const wd=n=>[...new Set((nz(n).match(/[a-z]{2,}/g)||[]).filter(w=>!SW.has(w)).map(w=>w.length>3?w.replace(/[aeio]h?$/,'').replace(/h$/,''):w))];
-// prima ciò che hai deciso tu, poi le parole note, poi un prodotto con la stessa prima parola
+const CR_EN=[
+[/yogurt|skyr|kefir/,'latticini'],
+[/veg(gie|gy|an|etarian|etable)? burger|hamburger (di )?(ceci|soia|veg|lenticchi)/,'legumi'],
+[/(almond|oat|soy|soya|rice) (milk|drink)|juice|\bbeer|\bwine\b|prosecco|\bcola\b|\bcoke\b|lemonade|^(sparkling |still )?water\b|\btea\b|coffee|energy drink|kombucha|\bsoda\b|smoothie/,'bevande'],
+[/peanut butter|ice ?cream|\bjam\b|marmalade|chocolate|spread|biscuit|cookie|sugar|honey|\bcakes?\b|\bpie\b|brioche|croissant|cand(y|ies)|sweets|crisps|\bchips\b|popcorn|pudding|snack|\bbars?\b|muffin|wafer|walnut|almond|hazelnut|cashew|pistachio|peanut|\bnuts?\b|syrup/,'dolci'],
+[/\boil\b|vinegar|^butter\b|broth|stock|pesto|mayo|ketchup|mustard|\bsauce|\bsalt\b|(^|black |white |ground )pepper$|spice|oregano|curry|paprika|turmeric|ginger|rosemary|\bsage\b|yeast|coconut milk|tabasco|capers|olives?\b|\bmiso\b|cinnamon|chill?i\b/,'condimenti'],
+[/tofu|tempeh|seitan|falafel|\bbeans?\b(?<!green beans?)|chickpea|lentil|\bpeas?\b|edamame|\bsoy|hummus|pulses/,'legumi'],
+[/tuna|salmon|\bfish\b|\bcod\b|haddock|\bbass\b|bream|prawn|shrimp|squid|octopus|clams|mussels|mackerel|sardine|anchov|\bsole\b|surimi|trout|halibut|herring|\bcrab/,'pesce'],
+[/chicken|turkey|beef|veal|\bpork|mince|\bham\b|bacon|salami|sausage|frankfurter|hot ?dog|burger|steak|\bmeat|\blamb\b|rabbit|\broast|\bduck\b/,'carne'],
+[/\beggs?\b(?! noodle)|\bmilk\b|cheese|mozzarella|parmesan|cheddar|\bfeta\b|ricotta|gorgonzola|\bcream\b|mascarpone|halloumi|\bbrie\b|dairy/,'latticini'],
+[/pasta|spaghetti|macaroni|noodle|\brice\b|risotto|flour|starch|couscous|bulgur|spelt|barley|polenta|breadcrumb|quinoa|\boats?\b|oatmeal|porridge|bread|\brolls?\b|bagel|tortilla|\bwraps?\b|\bpitt?a\b|cracker|\btoast|cereal|corn ?flakes|muesli|granola|potato|gnocchi|pizza|breadstick/,'cereali'],
+[/apple|\bpears?\b|banana|orange|tangerine|mandarin|clementine|lemon|\blimes?\b|berry|berries|kiwi|grapes?\b|raisin|peach|nectarine|apricot|\bplums?\b|mango|papaya|melon|cherr(y|ies)|persimmon|pomegranate|\bdates\b|\bfigs?\b|chestnut|coconut|fruit/,'frutta'],
+[/zucchini|courgette|pumpkin|squash|carrot|eggplant|aubergine|pepper|tomato|passata|cucumber|fennel|lettuce|salad|broccoli|cabbage|cauliflower|leek|celery|avocado|spinach|mushroom|onion|garlic|green beans?|asparagus|artichoke|radicchio|rocket|arugula|chard|beetroot|\bbeets?\b|(?<!pop )\bcorn\b|sweetcorn|vegetable|veggies|\bkale\b|turnip|radish|shallot|sprout|basil|parsley|\bmint\b|coriander/,'verdura']];
+const base=n=>{const d=first(CR,CR_EN,nz(n));return d?d[1]:'altro'};
+// Words that matter in a name, without the final vowel or plural: mela = mele, apple = apples
+const SW=new Set('di da del della dello dei delle degli al allo alla ai agli alle con senza e ed in il lo la le gli per un una bio confezione pacco of the and with without for an organic pack'.split(' '));
+const wd=n=>[...new Set((nz(n).match(/[a-z]{2,}/g)||[]).filter(w=>!SW.has(w)).map(w=>w.length>3?w.replace(/ies$/,'y').replace(/oes$/,'o').replace(/([a-rt-z])s$/,'$1').replace(/[aeio]h?$/,'').replace(/h$/,''):w))];
+// First what the user decided, then known words, then a product with the same first word
 function gcat(n){const w=wd(n),L=cfg.cats||[];let m=null;for(const x of L)if(x.w.every(k=>w.includes(k))&&(!m||x.w.length>=m.w.length))m=x;if(m)return m.c;
   const b=base(n);if(b!=='altro')return b;for(let i=L.length-1;i>=0;i--)if(L[i].w[0]===w[0])return L[i].c;return b}
-// la scadenza si chiede solo dove serve: dispensa e yogurt
+// The expiry date is asked only where it helps: pantry and yogurt
 const wExp=(n,l)=>l==='dispensa'||l==='frigo'&&/yogurt|\bskyr|\bkefir/.test(nz(n));
 const cat=i=>CT[i.c]?i.c:gcat(i.n);
+const ctn=c=>T[lg].ct[c],colr=i=>food(i)?GR[CT[cat(i)]]:'--lavare',pic=i=>'<span class="ci" style="--c:var('+colr(i)+')">'+ic(food(i)?cat(i):'lavare')+'</span>';
 function learn(n,c){const w=wd(n);if(!w.length)return 0;const o=new Map([...items.values()].map(i=>[i.id,cat(i)])),k=[...w].sort().join(' ');
-  // le scelte vecchie sullo stesso prodotto non devono più vincere
+  // older choices about the same product must not win any more
   cfg.cats=[...(cfg.cats||[]).filter(x=>[...x.w].sort().join(' ')!==k),{n,w,c}];
-  items.forEach(i=>{if(i.c&&i.c!==c&&w.every(x=>wd(i.n).includes(x))){const z={...i};delete z.c;put(z)}});
-  putC();return[...items.values()].filter(i=>food(i)&&i.n.toLowerCase()!==n.toLowerCase()&&o.get(i.id)!==cat(i)).length}
-const opt=c=>Object.entries(CT).map(([k,v])=>'<option value="'+k+'"'+(k===c?' selected':'')+'>'+v[0]+'</option>').join('');
-const learnt=(n,c,x)=>'Ricordato: '+n+' in '+CT[c][0].toLowerCase()+(x?', con '+(x===1?'un altro simile':'altri '+x+' simili'):'');
-let filC='';
-const DQ={g:500,kg:1,ml:500,l:1,pz:1,conf:1,liv:4};
+  items.forEach(i=>{if(i.c&&i.c!==c&&w.every(x=>wd(i.n).includes(x))){const z={...i};delete z.c;items.set(z.id,z)}});
+  store();return[...items.values()].filter(i=>food(i)&&i.n.toLowerCase()!==n.toLowerCase()&&o.get(i.id)!==cat(i)).length}
+const opts=(o,s)=>Object.entries(o).map(([k,v])=>'<option value="'+k+'"'+(k===s?' selected':'')+'>'+esc(v)+'</option>').join(''),opt=c=>opts(T[lg].ct,c);
 
-let items=new Map(),cfg={evita:'',base:'olio, sale, pepe, acqua',model:'gemini-3.8-flash',cats:[],auto:true,last:null,fav:[],bk:''},view='casa',fil='',edit=null,db=null,dls=null,sample=null,inC=!!(window.claude&&window.claude.use),ready=!inC,busy=false,rerr='';
-const LS='dispensa.v1',LK='dispensa.chiave';
-const saveL=()=>{try{localStorage.setItem(LS,JSON.stringify({cfg,items:[...items.values()]}));return true}catch(e){return false}};
+/* ---------- 4. State and storage ----------
+   Everything lives in localStorage under this key. NEVER change it: the data would be lost. */
+const LS='dispensa.v1',LK='dispensa.chiave',MODEL='gemini-3.8-flash';
+let items=new Map(),cfg={evita:'',base:T.it.base,model:MODEL,cats:[],auto:true,last:null,fav:[],bk:''},view='casa',fil='',filC='',edit=null,busy=false,rerr='',note='';
+function store(){try{localStorage.setItem(LS,JSON.stringify({cfg,items:[...items.values()]}))}catch(e){toast(tr('noMem'))}}
 const key=()=>{try{return localStorage.getItem(LK)||''}catch(e){return''}};
-// ---- salvataggio: un documento alla volta, con le ultime modifiche in attesa
-const pend=new Map();let ft,fl=false;
-async function flush(){if(!db||fl)return;fl=true;
-  while(pend.size){const [p,v]=pend.entries().next().value;
-    try{if(v===null)await db.doc(p).delete();else await db.doc(p).set(v);if(pend.get(p)===v)pend.delete(p)}
-    catch(e){toast('Non salvato: riprovo tra poco');clearTimeout(ft);ft=setTimeout(flush,8000);break}}
-  fl=false}
-const push=(p,v)=>{if(!saveL()&&!inC)toast('Memoria del telefono non disponibile: i dati non restano salvati');if(db){pend.set(p,v&&JSON.parse(JSON.stringify(v)));clearTimeout(ft);ft=setTimeout(flush,500)}};
-const put=i=>{items.set(i.id,i);push('items/'+i.id,i)},del=id=>{items.delete(id);push('items/'+id,null)},putC=()=>push('cfg/main',cfg);
-addEventListener('pagehide',flush);
-// ---- stato di un prodotto
+const put=i=>{items.set(i.id,i);store()},putC=store;
+// Accepts data from any earlier version and drops only what would break the app
+function okCfg(c){const o={...cfg,...(c&&typeof c==='object'?c:{})};const arr=v=>Array.isArray(v)?v:[],rec=r=>r&&r.nome&&Array.isArray(r.usa)&&Array.isArray(r.manca)&&Array.isArray(r.passi);
+  o.cats=arr(o.cats).filter(x=>x&&x.n&&CT[x.c]).map(x=>({...x,w:wd(x.n)})).filter(x=>x.w.length);o.fav=arr(o.fav).filter(rec);
+  if(!o.last||!/^\d{4}-\d\d-\d\d$/.test(o.last.d)||!arr(o.last.r).length||!o.last.r.every(rec))o.last=null;
+  for(const k of['evita','base','model','bk'])o[k]=String(o[k]??'');if(!T[o.lang])o.lang=lg;return o}
+const okItems=a=>a.filter(i=>i&&i.n&&PLK.includes(i.l)&&STEP[i.u]&&i.q!==null&&isFinite(i.q)).map(i=>({...i,id:/^[\w-]+$/.test(i.id)?i.id:uid(),n:String(i.n),q:+i.q,m:+i.m||0,s:/^\d{4}-\d\d-\d\d$/.test(i.s)?i.s:''}));
+
+/* ---------- 5. State of a product ---------- */
 const low=i=>i.q<=0||(i.m>0&&i.q<=i.m),inList=i=>i.want||(low(i)&&!i.skip);
 const days=i=>i.s?Math.round((new Date(i.s+'T12:00')-new Date(today()+'T12:00'))/864e5):null;
-const food=i=>i.l!=='lavare';
-const qtx=i=>i.u==='liv'?LV[Math.max(0,Math.min(4,Math.round(i.q)))]:fm(i.q)+' '+i.u;
-const exp=d=>d===null?'':d<0?'scaduto da '+(-d)+(d===-1?' giorno':' giorni'):d===0?'scade oggi':d===1?'scade domani':'scade tra '+d+' giorni';
+const food=i=>i.l!=='lavare',lvl=q=>Math.max(0,Math.min(4,Math.round(q))),soonI=i=>i.s&&i.q>0&&days(i)<=3;
+const unt=(u,q)=>lg==='en'&&q===1&&{pz:'pc',conf:'pack'}[u]||T[lg].u[u];
+const qtx=i=>i.u==='liv'?T[lg].lv[lvl(i.q)].toLowerCase():fm(i.q)+' '+unt(i.u,i.q);
+const exp=d=>d===null?'':tr('exp',d);
 const buyQ=i=>i.b>0?i.b:i.u==='liv'?4:i.u==='g'||i.u==='ml'?500:Math.max(1,i.m||1);
-const outq=(q,u)=>u==='liv'?'<output class="lv">'+LV[q]+'</output>':'<output>'+esc(fm(q))+'<small>'+esc(u)+'</small></output>';
+const outq=(q,u)=>u==='liv'?'<output class="lv">'+[1,2,3,4].map(k=>'<i'+(k<=lvl(q)?' class="on"':'')+'></i>').join('')+'<small>'+T[lg].lv[lvl(q)]+'</small></output>':'<output>'+esc(fm(q))+'<small>'+unt(u,q)+'</small></output>';
+const step=(i,q)=>'<div class="st"><button data-d="-1" aria-label="'+esc(tr('less',i.n))+'">'+ic('minus',1)+'</button>'+outq(q,i.u)+'<button data-d="1" aria-label="'+esc(tr('more',i.n))+'">'+ic('plus',1)+'</button></div>';
 
-const SH={frigo:'M20 4h40a5 5 0 0 1 5 5v58a5 5 0 0 1-5 5H20a5 5 0 0 1-5-5V9a5 5 0 0 1 5-5z',freezer:'M10 16h60a5 5 0 0 1 5 5v44a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5V21a5 5 0 0 1 5-5z',dispensa:'M23 18h34c7 5 9 9 9 16v30a8 8 0 0 1-8 8H22a8 8 0 0 1-8-8V34c0-7 2-11 9-16z',lavare:'M32 24h16c2 7 12 9 12 20v22a6 6 0 0 1-6 6H26a6 6 0 0 1-6-6V44c0-11 10-13 12-20z'};
-const DT={frigo:'<path d="M15 28h50M23 13v8M23 36v14"/>',freezer:'<path d="M5 34h70M34 25h12M40 42v20M31 47l18 10M49 47L31 57"/>',dispensa:'<path d="M21 6h38v12H21zM26 42h28v16H26z"/>',lavare:'<path d="M33 24V14h14v10M28 5h24l5 9H33M28 8l-9 5"/>'};
-function art(k){const a=[...items.values()].filter(i=>i.l===k),f=a.length?a.filter(i=>!low(i)).length/a.length:0,y=72-68*f;
-  return'<svg viewBox="0 0 80 76" aria-hidden="true"><defs><clipPath id="c-'+k+'"><path d="'+SH[k]+'"/></clipPath></defs><path d="'+SH[k]+'" style="fill:var(--bg)"/><rect clip-path="url(#c-'+k+')" x="0" y="'+y+'" width="80" height="80" style="fill:var(--hot)" opacity=".85"/><g fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="'+SH[k]+'"/>'+DT[k]+'</g></svg>'}
+/* ---------- 6. Drawings ---------- */
+// The level inside each container = share of its products that do not need buying
+const SH={frigo:'M23 5h34a6 6 0 0 1 6 6v67H17V11a6 6 0 0 1 6-6z',freezer:'M12 28h56a5 5 0 0 1 5 5v45H7V33a5 5 0 0 1 5-5z',dispensa:'M24 21h32c7 4 9 9 9 15v34a8 8 0 0 1-8 8H23a8 8 0 0 1-8-8V36c0-6 2-11 9-15z',lavare:'M32 28h16c2 7 12 9 12 20v24a6 6 0 0 1-6 6H26a6 6 0 0 1-6-6V48c0-11 10-13 12-20z'};
+const DT={frigo:'<path d="M17 31h46M25 15v8M25 40v14"/>',freezer:'<path d="M7 43h66M33 35.500h14M40 50v20M31.500 55l17 10M48.500 55l-17 10"/>',dispensa:'<path fill="var(--lid)" d="M21 9h38v12H21z"/><path d="M33 47v.1M47 47v.1M33 57c3.500 4.500 10.500 4.500 14 0"/>',lavare:'<path fill="var(--lid)" d="M27 8h25l6 10H32z"/><path d="M33 28V18h14v10M27 8l-9 5"/>'};
+let aN=0;
+function art(k,f=1,c=''){const id='c'+(++aN),y=78-72*f;
+  return'<svg class="'+c+'" viewBox="0 0 80 80" aria-hidden="true" style="--lid:var(--glass)"><clipPath id="'+id+'"><path d="'+SH[k]+'"/></clipPath><path d="'+SH[k]+'" style="fill:var(--glass)"/><rect clip-path="url(#'+id+')" x="0" y="'+y+'" width="80" height="80" style="fill:var(--'+k+')"/><g fill="none" stroke="currentColor" stroke-width="3.500" stroke-linejoin="round" stroke-linecap="round"><path d="'+SH[k]+'"/>'+DT[k]+'</g></svg>'}
+const fullness=k=>{const a=[...items.values()].filter(i=>i.l===k);return a.length?a.filter(i=>!low(i)).length/a.length:0};
 
+/* ---------- 7. Screens ---------- */
+const html=(s,h)=>{const n=$(s);if(n._h!==h){n._h=h;n.innerHTML=h}};
 function render(){
-  const all=[...items.values()],L=all.filter(inList),sc=all.filter(i=>i.s&&i.q>0&&days(i)<=3);
-  $('#sum').textContent=!ready?'Caricamento…':!all.length?'Segna cosa hai, al resto pensa lei.':(L.length?L.length+(L.length===1?' cosa da comprare':' cose da comprare'):'Non manca niente')+(sc.length?', '+sc.length+' in scadenza':'');
+  const all=[...items.values()],L=all.filter(inList),sc=all.filter(soonI),home=view==='casa';
+  $('#ttl').textContent={casa:'Shelfie',spesa:tr('shopT'),ricette:tr('navRec')}[view];
+  $('#sum').textContent=home?(!all.length?tr('start'):L.length||sc.length?'':tr('nothing')):view==='spesa'?tr('shopN',L.length):tr('recN',avail().length);
+  $('#sum').hidden=!$('#sum').textContent;$('#chips').hidden=!home||!(L.length||sc.length);
+  html('#chips',(L.length?'<button data-go="spesa">'+ic('basket',1)+tr('buyN',L.length)+'</button>':'')+(sc.length?'<button data-go="soon">'+ic('clock',1)+tr('expN',sc.length)+'</button>':''));
   $('#nb').textContent=L.length||'';
-  $('#pl').hidden=view!=='casa';$('#ttl').textContent={casa:'Shelfie',spesa:'Lista della spesa',ricette:'Ricette'}[view];
-  $('#pl').innerHTML=Object.keys(PL).map(k=>{const a=all.filter(i=>i.l===k); return'<button data-l="'+k+'" aria-pressed="'+(fil===k)+'">'+art(k)+'<b>'+PL[k]+'</b><span>'+(h=>h+(h===1?' prodotto':' prodotti'))(a.filter(i=>i.q>0).length)+(n=>n?'<br>'+n+' in lista':'')(a.filter(inList).length)+'</span></button>'}).join('');
-  $$('#nav button').forEach(b=>b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-  ['casa','spesa','ricette'].forEach(v=>$('#v-'+v).hidden=v!==view);$('#fab').hidden=view!=='casa'||!ready;
-  if(view==='casa')rCasa(all);else if(view==='spesa')rSpesa(L);else rRic()}
-
-function rGraf(all){const a=all.filter(i=>food(i)&&i.q>0&&!(i.s&&days(i)<0));$('#gr').hidden=!ready||!all.some(food);
-  const n={},g={};a.forEach(i=>{const c=cat(i);n[c]=(n[c]||0)+1;g[CT[c][1]]=(g[CT[c][1]]||0)+1});const mx=Math.max(1,...Object.values(n));
-  $('#grs').textContent=a.length+(a.length===1?' prodotto':' prodotti');
-  $('#grb').innerHTML='<div class="lg">'+Object.keys(GR).filter(k=>k!=='a').map(k=>'<span><i style="--c:var('+GR[k][1]+')"></i>'+(g[k]||0)+' '+GR[k][0]+'</span>').join('')+'</div>'+Object.keys(CT).filter(k=>n[k]||!CX.includes(k)||filC===k).map(k=>'<button class="bar'+(n[k]?'':' z')+'" data-c="'+k+'" aria-pressed="'+(filC===k)+'"><span>'+(CT[k][2]||CT[k][0])+'</span><i style="--c:var('+GR[CT[k][1]][1]+');width:'+(n[k]||0)/mx*100+'%"></i><b>'+(n[k]||0)+'</b></button>').join('')+(n.altro?'<p class="hint">In Altro ci sono i prodotti che non riconosco: tocca la barra e scegli la categoria. Me la ricordo.</p>':'')}
-$('#grb').onclick=e=>{const b=e.target.closest('.bar');if(!b)return;filC=filC===b.dataset.c?'':b.dataset.c;fil='';render();if(filC)$('#nof').scrollIntoView({block:'start',behavior:'smooth'})};
-function rCasa(all){rGraf(all);const q=$('#q').value.trim().toLowerCase();$('#q').hidden=!all.length;
-  if(!ready){$('#list').innerHTML='';return}
-  if(!all.length){$('#list').innerHTML='<div class="empty"><h2>Parti dal frigo</h2><p>Scrivi o detta tutto quello che vedi in un colpo solo: posto e misura li propone l’app, tu correggi dove serve.</p><button class="b" id="e1">Inserisci un elenco</button></div>';$('#e1').onclick=openB;return}
-  const sh=all.filter(i=>(!fil||i.l===fil)&&(!filC||food(i)&&cat(i)===filC)&&(!q||i.n.toLowerCase().includes(q)));
-  const rk=i=>{const d=i.q>0?days(i):null;return d!==null&&d<=3?d-100:low(i)?1:2};
-  $('#list').innerHTML=(filC?'<div class="ch"><button id="nof">Solo '+CT[filC][0].toLowerCase()+' ✕</button></div>':'')+(Object.keys(PL).map(k=>{const a=sh.filter(i=>i.l===k).sort((x,y)=>rk(x)-rk(y)||x.n.localeCompare(y.n,'it'));if(!a.length)return'';
-    return'<h2>'+PL[k]+'</h2>'+a.map(i=>{const d=i.q>0?days(i):null,t=[food(i)?esc((CT[cat(i)][2]||CT[cat(i)][0]).toLowerCase()):'',d!==null?(d<=3?'<em>'+exp(d)+'</em>':exp(d)):'',i.q<=0?'<em>finito</em>':low(i)?'<em>da ricomprare</em>':''].filter(Boolean).join(' · ');
-      return'<div class="it'+(low(i)?' low':'')+'" data-id="'+esc(i.id)+'"><button class="n"><b>'+esc(i.n)+'</b>'+(t?'<span>'+t+'</span>':'')+'</button>'+'<div class="st"><button data-d="-1" aria-label="Meno '+esc(i.n)+'">−</button>'+outq(i.q,i.u)+'<button data-d="1" aria-label="Più '+esc(i.n)+'">+</button></div></div>'+(filC?'<label class="mv">Categoria<select data-mv="'+esc(i.id)+'">'+opt(cat(i))+'</select></label>':'')}).join('')}).join('')||'<p class="hint" style="margin-top:20px">Niente qui. Usa Aggiungi per inserire qualcosa.</p>')}
+  $('#pl').hidden=!home;aN=0;
+  html('#pl',PLK.map(k=>{const a=all.filter(i=>i.l===k),b=a.filter(inList).length;return'<button data-l="'+k+'" aria-pressed="'+(fil===k)+'">'+art(k,fullness(k),'art')+'<span class="t"><b>'+tr('pl')[k]+'</b><small>'+tr('prod',a.filter(i=>i.q>0).length)+(b?'<br>'+tr('onList',b):'')+'</small></span></button>'}).join(''));
+  $$('#nav [data-v]').forEach(b=>b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  ['casa','spesa','ricette'].forEach(v=>$('#v-'+v).hidden=v!==view);
+  if(home)rCasa(all,sc);else if(view==='spesa')rSpesa(L);else rRic()}
+function rChart(all){const a=all.filter(i=>food(i)&&i.q>0&&!(i.s&&days(i)<0));$('#gr').hidden=!all.some(food);
+  const n={},g={};a.forEach(i=>{const c=cat(i);n[c]=(n[c]||0)+1;g[CT[c]]=(g[CT[c]]||0)+1});const mx=Math.max(1,...Object.values(n));
+  $('#grs').textContent=tr('prod',a.length);
+  html('#grm',(a.length?'<div class="mix">'+Object.keys(GR).filter(k=>g[k]).map(k=>'<i style="--n:'+g[k]+';--c:var('+GR[k]+')"></i>').join('')+'</div>':'')+'<div class="lg">'+Object.keys(GR).filter(k=>k!=='a'||g.a).map(k=>'<span><i style="--c:var('+GR[k]+')"></i>'+(g[k]||0)+' '+T[lg].gr[k]+'</span>').join('')+'</div>');
+  html('#grb',Object.keys(CT).filter(k=>n[k]||!CX.includes(k)||filC===k).map(k=>'<button class="bar'+(n[k]?'':' z')+'" data-c="'+k+'" aria-pressed="'+(filC===k)+'">'+ic(k)+'<span>'+ctn(k)+'</span><i style="--c:var('+GR[CT[k]]+');width:'+(n[k]||0)/mx*100+'%"></i><b>'+(n[k]||0)+'</b></button>').join('')+(n.altro?'<p class="hint">'+tr('other')+'</p>':''))}
+function rCasa(all,sc){rChart(all);$('#q').hidden=!all.length;
+  const age=cfg.bk?-days({s:cfg.bk}):null,snooze=cfg.bkn&&-days({s:cfg.bkn})<7;
+  $('#bkn').hidden=all.length<5||snooze||(age!==null&&age<30);$('#bkt').textContent=age===null?tr('bkNo'):tr('bkOld',dat(cfg.bk));
+  html('#soon',sc.length?'<h2>'+tr('soon')+'</h2><div class="soon">'+sc.sort((a,b)=>days(a)-days(b)).map(i=>'<button data-id="'+esc(i.id)+'">'+pic(i)+'<span><b>'+esc(i.n)+'</b><small>'+exp(days(i))+'</small></span></button>').join('')+'</div>':'');
+  if(!all.length){html('#list','<div class="empty">'+art('dispensa',.62,'face')+'<h2>'+tr('emptyT')+'</h2><p>'+tr('emptyP')+'</p><button class="b" id="e1">'+tr('emptyB')+'</button></div>');return}
+  const q=nz($('#q').value.trim());
+  const sh=all.filter(i=>(!fil||i.l===fil)&&(!filC||food(i)&&cat(i)===filC)&&(!q||nz(i.n).includes(q)));
+  const rk=i=>{const d=i.q>0?days(i):null;return d!==null&&d<=3?d-1e4:low(i)?1:2};
+  html('#list',(filC?'<div class="chips"><button id="nof">'+tr('only',ctn(filC))+ic('x',1)+'</button></div>':'')+(PLK.map(k=>{const a=sh.filter(i=>i.l===k).sort((x,y)=>rk(x)-rk(y)||x.n.localeCompare(y.n,lg));if(!a.length)return'';
+    return'<h2 class="p" style="--c:var(--'+k+')">'+tr('pl')[k]+'</h2>'+a.map(i=>{const d=i.q>0?days(i):null,s=[d!==null?(d<=3?'<em>'+exp(d)+'</em>':exp(d)):'',i.q<=0?'<em>'+tr('done')+'</em>':low(i)?'<em>'+tr('rebuyNow')+'</em>':''].filter(Boolean).join(', ');
+      return'<div class="it'+(low(i)?' low':'')+'" data-id="'+esc(i.id)+'"><button class="n">'+pic(i)+'<span><b>'+esc(i.n)+'</b>'+(s?'<small>'+s+'</small>':'')+'</span></button>'+step(i,i.q)+'</div>'+(filC?'<label class="mv">'+tr('category')+'<select data-mv="'+esc(i.id)+'">'+opt(cat(i))+'</select></label>':'')}).join('')}).join('')||'<p class="hint" style="margin-top:20px">'+tr('noHit')+'</p>'))}
 
 const taken=()=>[...items.values()].filter(i=>i.got&&i.got.d===today()&&!inList(i));
-function rSpesa(L){const T=taken();
-  const row=i=>'<div class="it" data-id="'+esc(i.id)+'"><input type="checkbox" class="ck" aria-label="Preso: '+esc(i.n)+'"><button class="n"><b>'+esc(i.n)+'</b><span>'+(i.q>0?'ne hai '+esc(qtx(i).toLowerCase()):'non ne hai')+'</span></button>'+(i.u==='liv'?'':'<div class="st"><button data-d="-1" aria-label="Meno">−</button>'+outq(buyQ(i),i.u)+'<button data-d="1" aria-label="Più">+</button></div>')+'<button class="x" aria-label="Non comprare '+esc(i.n)+'">✕</button></div>';
-  const g=(t,a)=>a.length?'<h2>'+t+'</h2>'+a.sort((x,y)=>x.n.localeCompare(y.n,'it')).map(row).join(''):'';
-  $('#shop').innerHTML=(L.length?'<p class="hint">Spunta quello che prendi: entra subito tra le scorte con la quantità indicata.</p>'+g('Da mangiare',L.filter(food))+g('Per lavare',L.filter(i=>!food(i)))+'<div class="acts"><button class="b s g" id="cl">Copia lista</button></div>':'<div class="empty"><h2>'+(T.length?'Hai preso tutto':'Lista vuota')+'</h2><p>Quando qualcosa scende sotto la soglia arriva qui da solo.</p></div>')+
-   (T.length?'<h2>Presi oggi</h2>'+T.map(i=>'<div class="it" data-id="'+esc(i.id)+'"><input type="checkbox" class="ck" checked aria-label="Rimetti in lista: '+esc(i.n)+'"><button class="n"><b>'+esc(i.n)+'</b><span>'+(i.u==='liv'?'pieno':'+'+esc(fm(i.got.a))+' '+esc(i.u))+' in '+esc(PL[i.l]==='Per lavare'?'prodotti per lavare':PL[i.l].toLowerCase())+', ora '+esc(qtx(i).toLowerCase())+'</span></button></div>'+(wExp(i.n,i.l)?'<label class="dt">Scade il<input type="date" data-s="'+esc(i.id)+'" value="'+esc(i.s||'')+'"></label>':'')).join(''):'')}
+const CO=Object.keys(CT);
+function rSpesa(L){const K=taken();
+  const row=i=>'<div class="it" data-id="'+esc(i.id)+'"><input type="checkbox" class="ck" aria-label="'+esc(tr('got',i.n))+'"><button class="n"><span><b>'+esc(i.n)+'</b><small>'+esc(i.q>0?tr(i.u==='liv'?'haveL':'have',qtx(i)):tr('have0'))+'</small></span></button>'+(i.u==='liv'?'':step(i,buyQ(i)))+'<button class="x" aria-label="'+esc(tr('noBuy',i.n))+'">'+ic('x',1)+'</button></div>';
+  // same order as the aisles: by category, then by name
+  const g=(h,a)=>a.length?'<h2>'+h+'</h2>'+a.sort((x,y)=>CO.indexOf(cat(x))-CO.indexOf(cat(y))||x.n.localeCompare(y.n,lg)).map(row).join(''):'';
+  $('#shop').innerHTML=(L.length?'<p class="hint">'+tr('shopP')+'</p>'+g(tr('eat'),L.filter(food))+g(tr('wash'),L.filter(i=>!food(i)))+'<div class="acts"><button class="b s g" id="cl">'+ic('copy',1)+tr('copyList')+'</button></div>':'<div class="empty">'+art('dispensa',.62,'face')+'<h2>'+tr(K.length?'allT':'noneT')+'</h2><p>'+tr('noneP')+'</p></div>')+
+   (K.length?'<h2>'+tr('taken')+'</h2>'+K.map(i=>'<div class="it done" data-id="'+esc(i.id)+'"><input type="checkbox" class="ck" checked aria-label="'+esc(tr('back',i.n))+'"><button class="n"><span><b>'+esc(i.n)+'</b><small>'+esc(tr('took',i.u==='liv'?tr('full'):'+'+fm(i.got.a)+' '+unt(i.u,i.got.a),tr('inPl')[i.l],qtx(i)))+'</small></span></button></div>'+(wExp(i.n,i.l)?'<label class="dt">'+tr('expOn')+'<input type="date" data-s="'+esc(i.id)+'" value="'+esc(i.s||'')+'"></label>':'')).join(''):'')}
 
-const mac=(m,p,t)=>m?'<div class="mc">'+[['kcal',''],['proteine',' g'],['carboidrati',' g'],['grassi',' g']].map(([k,u])=>'<div><b>'+(m[k]===null?'–':fm(Math.round(m[k]))+u)+'</b><span>'+k+'</span></div>').join('')+'</div><p class="hint" style="text-align:center">'+(t||'a porzione, stima'+(p>1&&m.kcal!==null?' · '+fm(Math.round(m.kcal*p))+' kcal in tutto':''))+'</p>':'';
-function rcard(r,i,f){return'<details class="rc"'+(i===0&&!f?' open':'')+' data-r="'+(f?'f':'l')+i+'"><summary><h3>'+esc(r.nome)+'</h3><p>'+esc([r.tempo?r.tempo+' minuti':'',r.persone?(r.persone==1?'1 persona':r.persone+' persone'):'',r.macro&&r.macro.proteine!==null?Math.round(r.macro.proteine)+' g di proteine a porzione':'',r.manca.length?'manca: '+r.manca.join(', '):'hai già tutto'].filter(Boolean).join(' · '))+'</p></summary><div class="bd">'+(r.perche?'<p>'+esc(r.perche)+'</p>':'')+mac(r.macro,r.persone)+
-  '<h4>Ingredienti</h4><ul>'+r.usa.map(u=>'<li>'+esc(u.nome)+(u.dose?', '+esc(u.dose):'')+'</li>').join('')+r.manca.map(m=>'<li class="hot">'+esc(m)+' (da comprare)</li>').join('')+'</ul><h4>Preparazione</h4><ol>'+r.passi.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ol><div class="acts"><button class="b" data-a="cook">L’ho cucinata</button>'+(r.manca.length?'<button class="b s" data-a="miss">Metti in lista ciò che manca</button>':'')+'<button class="b s" data-a="fav">'+(f?'Togli dalle salvate':'Salva')+'</button></div></div></details>'}
-const engine=()=>inC?(sample?'claude':''):key()?'gemini':'';
-function rRic(){const e=engine(),n=avail().length;$('#gen').disabled=busy||!n;$('#cp').disabled=!n;
-  $('#aihint').textContent=!n?'Prima inserisci qualcosa da mangiare tra le scorte.':e==='claude'?'Le scrive Claude con i limiti del tuo piano. Prima quello che scade; i prodotti già scaduti restano fuori.':e==='gemini'?'Le scrive Gemini con la tua chiave. Prima quello che scade; i prodotti già scaduti restano fuori.':inC?'Qui Claude non è disponibile: usa “Copia richiesta” e incollala in una chat.':'Per averle qui serve la chiave gratuita di Gemini. Senza chiave: “Copia richiesta” e incollala in Claude o Gemini.';
-  const l=cfg.last;
-  $('#rec').innerHTML=(rerr?'<p class="err">'+esc(rerr)+'</p>':'')+(busy?'<div class="load"><i></i>'+esc(note||'Guardo cosa c’è in casa…')+'</div>':l?'<h2>Proposte '+(l.d===today()?'di oggi':'del '+esc(l.d.split('-').reverse().join('/')))+'</h2>'+l.r.map((r,i)=>rcard(r,i)).join('')+'<p class="hint">Sono scritte da un’AI: controlla le cotture e, se hai allergie, le etichette. Anche i macro sono stime.</p>':'');
-  $('#fav').innerHTML=cfg.fav.length?'<h2>Salvate</h2>'+cfg.fav.map((r,i)=>rcard(r,i,1)).join(''):''}
+const mac=(m,p,x)=>m?'<div class="mc">'+['kcal','proteine','carboidrati','grassi'].map((k,j)=>'<div><b>'+(m[k]===null?'–':fm(Math.round(m[k]))+(j?' g':''))+'</b><span>'+tr('mac')[j]+'</span></div>').join('')+'</div><p class="hint" style="text-align:center">'+(x||tr('per')+(p>1&&m.kcal!==null?tr('inAll',fm(Math.round(m.kcal*p))):''))+'</p>':'';
+const opened=new Set(['l0']);
+function rcard(r,i,f){const id=(f?'f':'l')+i,sv=!f&&cfg.fav.some(y=>y.nome===r.nome);
+  return'<details class="rc"'+(opened.has(id)?' open':'')+' data-r="'+id+'"><summary><div class="hd"><div><h3>'+esc(r.nome)+'</h3></div>'+ic('down')+'</div><p class="fx">'+(r.tempo?'<span>'+ic('clock',1)+esc(tr('min',r.tempo))+'</span>':'')+(r.persone?'<span>'+ic('who',1)+esc(tr('pers',r.persone))+'</span>':'')+(r.macro&&r.macro.proteine!==null?'<span>'+tr('prot',Math.round(r.macro.proteine))+'</span>':'')+'</p><p>'+esc(r.manca.length?tr('miss',r.manca.join(', ')):tr('all'))+'</p></summary><div class="bd">'+(r.perche?'<p style="margin-top:0">'+esc(r.perche)+'</p>':'')+mac(r.macro,r.persone)+
+  '<h4>'+tr('ingr')+'</h4><ul>'+r.usa.map(u=>'<li>'+esc(u.nome)+(u.dose?', '+esc(u.dose):'')+'</li>').join('')+r.manca.map(m=>'<li class="hot">'+esc(m)+' ('+tr('toBuy')+')</li>').join('')+'</ul><h4>'+tr('steps')+'</h4><ol>'+r.passi.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ol><div class="acts"><button class="b g" data-a="cook">'+tr('cooked')+'</button><button class="b s" data-a="fav"'+(sv?' disabled':'')+'>'+tr(f?'unfav':sv?'isFav':'fav')+'</button>'+(r.manca.length?'<button class="b s" style="width:100%" data-a="miss">'+tr('missB')+'</button>':'')+'</div></div></details>'}
+function rRic(){const n=avail().length,l=cfg.last;$('#gen').disabled=busy||!n;$('#cp').disabled=!n;
+  $('#aihint').textContent=tr(!n?'h0':key()?'hKey':'hNo');
+  html('#rec',(rerr?'<p class="err" role="alert">'+esc(rerr)+'</p>':'')+(busy?'<div class="load"><i></i>'+esc(note||tr('look'))+'</div>':l?'<h2>'+(l.d===today()?tr('ideas'):esc(tr('ideasOn',dat(l.d))))+'</h2>'+l.r.map((r,i)=>rcard(r,i)).join('')+'<p class="hint">'+tr('aiNote')+'</p>':''));
+  html('#fav',cfg.fav.length?'<h2>'+tr('favs')+'</h2>'+cfg.fav.map((r,i)=>rcard(r,i,1)).join(''):'')}
+document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.r;if(k&&e.target.isConnected)e.target.open?opened.add(k):opened.delete(k)},true);
 
-// ---- ricette
+/* ---------- 8. Recipes ----------
+   The JSON keys stay in Italian in both languages: saved recipes use them. */
 const avail=()=>[...items.values()].filter(i=>food(i)&&i.q>0&&!(i.s&&days(i)<0)).sort((a,b)=>(days(a)??999)-(days(b)??999));
-function prompt(json){const a=avail(),t=+$('#tempo').value,v=$('#voglia').value.trim();
-  return'Sei un cuoco di casa italiano. Proponi 3 ricette diverse tra loro usando soprattutto quello che ho in casa.\n\nIn casa ho:\n'+a.map((i,x)=>(x+1)+'. '+i.n+': '+(i.u==='liv'?LV[Math.round(i.q)].toLowerCase():fm(i.q)+' '+i.u)+' ('+PL[i.l].toLowerCase()+(i.s?', '+exp(days(i)):'')+')').join('\n')+
-  '\nSempre disponibili: '+(cfg.base||'acqua, sale')+'.\n\nPer '+($('#pers').value==='1'?'1 persona':$('#pers').value+' persone')+(t?', massimo '+t+' minuti in tutto':'')+'.'+(v?'\nOggi ho voglia di: '+v+'.':'')+(cfg.evita?'\nVINCOLO ASSOLUTO, allergie e cose da evitare (anche come tracce o derivati): '+cfg.evita+'.':'')+
+function prompt(json){const a=avail(),en=lg==='en',m=+$('#tempo').value,v=$('#voglia').value.trim(),P=$('#pers').value,
+  list=a.map((i,x)=>(x+1)+'. '+i.n+': '+(i.u==='liv'?qtx(i):fm(i.q)+' '+(en?T.en.u[i.u]:i.u))+' ('+tr('pl')[i.l].toLowerCase()+(i.s?', '+exp(days(i)):'')+')').join('\n'),
+  shape='{"ricette":[{"nome":"","tempo":25,"persone":'+P+',"perche":"","macro":{"kcal":0,"proteine":0,"carboidrati":0,"grassi":0},"usa":[{"n":1,"nome":"","dose":"200 g","q":200}],"manca":[""],"passi":["..."]}]}';
+  return en?'You are a home cook. Suggest 3 different recipes, using mostly what I have at home.\n\nAt home I have:\n'+list+
+  '\nAlways available: '+(cfg.base||'water, salt')+'.\n\nFor '+tr('pers',+P)+(m?', at most '+m+' minutes in all':'')+'.'+(v?'\nToday I feel like: '+v+'.':'')+(cfg.evita?'\nABSOLUTE CONSTRAINT, allergies and things to avoid (also as traces or derivatives): '+cfg.evita+'.':'')+
+  '\nRules: use first what expires first; do not exceed the amounts I have; at most 2 ingredients to buy per recipe, ideally none; realistic dishes and sensible pairings, you do not have to use everything; give safe cooking times for meat, fish and eggs; estimate the nutrition values of ONE serving from the amounts in the recipe, oil and condiments included.'+
+  (json?'\n\nAnswer ONLY with valid JSON. Write the values in English, but keep these Italian keys exactly as they are (nome = name, tempo = minutes, persone = people, perche = why, one short sentence, usa = uses, dose = amount, manca = missing, passi = steps):\n'+shape+'\n"n" is the number in my list (null if it is among the always available). "q" is how much is used in all, as a number in the SAME unit as my list (null if my list gives it by eye, such as "half").':'\nFor each recipe write time, amounts, what is missing, the steps and the estimated macros per serving (kcal, protein, carbs, fat).')
+  :'Sei un cuoco di casa italiano. Proponi 3 ricette diverse tra loro usando soprattutto quello che ho in casa.\n\nIn casa ho:\n'+list+
+  '\nSempre disponibili: '+(cfg.base||'acqua, sale')+'.\n\nPer '+tr('pers',+P)+(m?', massimo '+m+' minuti in tutto':'')+'.'+(v?'\nOggi ho voglia di: '+v+'.':'')+(cfg.evita?'\nVINCOLO ASSOLUTO, allergie e cose da evitare (anche come tracce o derivati): '+cfg.evita+'.':'')+
   '\nRegole: dai la precedenza a ciò che scade prima; non superare le quantità che ho; al massimo 2 ingredienti da comprare per ricetta, meglio zero; piatti realistici e abbinamenti sensati, non devi usare tutto; indica cotture sicure per carne, pesce e uova; stima i valori nutrizionali di UNA porzione, calcolati sulle dosi della ricetta compresi olio e condimenti.'+
-  (json?'\n\nRispondi SOLO con JSON valido, in italiano, in questa forma:\n{"ricette":[{"nome":"","tempo":25,"persone":2,"perche":"una frase breve","macro":{"kcal":0,"proteine":0,"carboidrati":0,"grassi":0},"usa":[{"n":1,"nome":"","dose":"200 g","q":200}],"manca":["ingrediente"],"passi":["..."]}]}\n"n" è il numero nel mio elenco (null se è tra i sempre disponibili). "q" è quanto se ne usa in tutto, come numero nella STESSA unità del mio elenco (null se nel mio elenco è scritto a occhio, come "metà").':'\nPer ogni ricetta scrivi tempo, dosi, cosa manca, i passaggi e i macro stimati a porzione (kcal, proteine, carboidrati, grassi).')}
+  (json?'\n\nRispondi SOLO con JSON valido, in italiano, in questa forma ("perche" è una frase breve):\n'+shape+'\n"n" è il numero nel mio elenco (null se è tra i sempre disponibili). "q" è quanto se ne usa in tutto, come numero nella STESSA unità del mio elenco (null se nel mio elenco è scritto a occhio, come "metà").':'\nPer ogni ricetta scrivi tempo, dosi, cosa manca, i passaggi e i macro stimati a porzione (kcal, proteine, carboidrati, grassi).')}
 const mcl=m=>{if(!m||typeof m!=='object')return null;const o={};for(const k of['kcal','proteine','carboidrati','grassi']){const n=num(m[k]);o[k]=n>=0?n:null}if(o.proteine!==null&&o.carboidrati!==null&&o.grassi!==null){const e=4*o.proteine+4*o.carboidrati+9*o.grassi;if(e>0&&(o.kcal===null||Math.abs(o.kcal-e)>e*.2))o.kcal=e}return Object.values(o).some(v=>v>0)?o:null};
-function clean(j,a){const R=Array.isArray(j)?j:j&&j.ricette;if(!Array.isArray(R))throw{m:'La risposta non era leggibile. Riprova.'};
+function clean(j,a){const R=Array.isArray(j)?j:j&&j.ricette;if(!Array.isArray(R))throw{m:tr('eRead')};
   const s=v=>typeof v==='string'||typeof v==='number'?String(v):v&&v.nome?String(v.nome):'',arr=v=>Array.isArray(v)?v:[];
   const o=R.slice(0,5).map(r=>({nome:s(r.nome),tempo:+r.tempo||0,persone:+r.persone||0,perche:s(r.perche),macro:mcl(r.macro),manca:arr(r.manca).map(s).filter(Boolean),passi:arr(r.passi).map(s).filter(Boolean),
     usa:arr(r.usa).map(u=>{const i=u&&a[(+u.n||0)-1];return{id:i?i.id:null,nome:s(u&&u.nome)||(i?i.n:''),dose:s(u&&u.dose),q:i&&i.u!=='liv'&&+u.q>0?+u.q:null}}).filter(u=>u.nome)})).filter(r=>r.nome&&r.passi.length);
-  if(!o.length)throw{m:'Non sono arrivate ricette. Riprova.'};return o}
-const parse=t=>{const x=t.indexOf('{'),y=t.lastIndexOf('}');try{return JSON.parse(t.slice(x,y+1))}catch(e){throw{m:'La risposta è arrivata incompleta. Riprova.'}}};
-// i modelli gratuiti sono spesso sovraccarichi (503): si prova il successivo, poi un secondo giro dopo una pausa
-const GM=['gemini-3.5-flash-lite','gemini-3.6-flash','gemini-3.1-flash-lite','gemini-3-flash-preview'],nap=t=>new Promise(r=>setTimeout(r,t));let note='';
+  if(!o.length)throw{m:tr('eNone')};return o}
+const parse=t=>{const x=t.indexOf('{'),y=t.lastIndexOf('}');try{return JSON.parse(t.slice(x,y+1))}catch(e){throw{m:tr('eCut')}}};
+// Free models are often overloaded (503): try the next one, then a second round after a pause
+const GM=['gemini-3.5-flash-lite','gemini-3.6-flash','gemini-3.1-flash-lite','gemini-3-flash-preview'],nap=t=>new Promise(r=>setTimeout(r,t));
 async function gemini(p){let ok='';try{ok=JSON.parse(sessionStorage.getItem('dispensa.ok')||'""')}catch(e){}
   let ms=[...new Set([ok,cfg.model,...GM].filter(Boolean))],busyN=0,quota=0,other=null;const say=t=>{note=t;render()};
-  for(let g=0;g<2&&ms.length;g++){if(g){say('Gemini è affollato, riprovo tra qualche secondo…');await nap(5000)}
+  for(let g=0;g<2&&ms.length;g++){if(g){say(tr('nBusy'));await nap(5000)}
     const again=[];
     for(const m of ms){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),45000);let r,j;
       try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(m)+':generateContent',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','x-goog-api-key':key()},body:JSON.stringify({contents:[{role:'user',parts:[{text:p}]}],generationConfig:{responseMimeType:'application/json'}})});j=await r.json().catch(()=>({}))}
-      catch(e){if(e.name!=='AbortError')throw{m:'Non riesco a collegarmi. Controlla la connessione.'};busyN++;say('Il modello non risponde, ne provo un altro…');continue}
+      catch(e){if(e.name!=='AbortError')throw{m:tr('eNet')};busyN++;say(tr('nMute'));continue}
       finally{clearTimeout(tm)}
       const msg=j.error?.message||'';
       if(r.ok){const t=((j.candidates||[])[0]?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||'').join('');
-        if(t)try{const v=parse(t);try{sessionStorage.setItem('dispensa.ok',JSON.stringify(m))}catch(e){}return v}catch(e){other=e}else other={m:'Gemini non ha risposto. Riprova.'};continue}
-      if(r.status===401||r.status===403||/api key/i.test(msg))throw{m:'Gemini non accetta la chiave. Controllala nelle impostazioni.'+(msg?' Google dice: '+msg.slice(0,160):'')};
-      if(r.status===429)quota++;else if(r.status>=500){busyN++;again.push(m)}else if(r.status!==404)other={m:'Gemini ha rifiutato la richiesta (errore '+r.status+'). '+msg.slice(0,160)};
-      say('Un modello è affollato, ne provo un altro…')}
+        if(t)try{const v=parse(t);try{sessionStorage.setItem('dispensa.ok',JSON.stringify(m))}catch(e){}return v}catch(e){other=e}else other={m:tr('eMute')};continue}
+      if(r.status===401||r.status===403||/api key/i.test(msg))throw{m:tr('eKey')+(msg?tr('eSays')+msg.slice(0,160):'')};
+      if(r.status===429)quota++;else if(r.status>=500){busyN++;again.push(m)}else if(r.status!==404)other={m:tr('eRef',r.status)+msg.slice(0,160)};
+      say(tr('nNext'))}
     ms=again}
-  throw busyN?{m:'In questo momento tutti i modelli gratuiti di Gemini sono sovraccarichi. La tua chiave non c’entra: riprova tra qualche minuto, oppure usa “Copia richiesta”.'}:quota?{m:'Hai finito le richieste gratuite per ora. Riprova più tardi, oppure usa “Copia richiesta”.'}:other||{m:'I modelli di Gemini che conosco non sono più disponibili. Cambia il modello nelle impostazioni.'}}
-async function generate(){const e=engine();if(busy)return;if(!e){if(inC)copyP();else openS(true);return}
+  throw busyN?{m:tr('eBusy')}:quota?{m:tr('eQuota')}:other||{m:tr('eGone')}}
+async function generate(){if(busy)return;if(!key()){openS(true);return}
   const a=avail();if(!a.length)return;busy=true;rerr=note='';render();
-  try{const p=prompt(true),j=e==='claude'?await sample.json(p,{cache:false}):await gemini(p);cfg.last={d:today(),r:clean(j,a)};putC()}
-  catch(x){rerr=x.m||({rate_limited:'Hai raggiunto il limite per ora. Riprova più tardi.',not_granted:'Serve il tuo permesso per usare Claude in questa pagina.'}[x.code])||'Qualcosa è andato storto. Riprova.'}
+  try{const r=clean(await gemini(prompt(true)),a);cfg.last={d:today(),r};[...opened].filter(o=>o[0]==='l').forEach(o=>opened.delete(o));opened.add('l0');putC()}
+  catch(x){rerr=x.m||tr('eAny')}
   busy=false;render()}
-async function copy(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){toast('Copia non riuscita')}}
-const copyP=()=>copy(prompt(false),'Copiata: incollala in Claude o Gemini');
-$('#gen').onclick=generate;$('#cp').onclick=copyP;
+async function copy(x,ok){try{await navigator.clipboard.writeText(x);toast(ok)}catch(e){toast(tr('copyNo'))}}
+$('#gen').onclick=generate;$('#cp').onclick=()=>copy(prompt(false),tr('reqOk'));
 $('#v-ricette').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=b.closest('.rc').dataset.r,f=k[0]==='f',x=+k.slice(1),r=(f?cfg.fav:cfg.last.r)[x];
-  if(b.dataset.a==='fav'){if(f){cfg.fav=cfg.fav.filter((_,i)=>i!==x)}else if(!cfg.fav.some(y=>y.nome===r.nome))cfg.fav=[...cfg.fav,r];putC();render();toast(f?'Tolta dalle salvate':'Ricetta salvata')}
-  else if(b.dataset.a==='miss'){r.manca.forEach(toList);render();toast('Aggiunti alla lista')}
+  if(b.dataset.a==='fav'){const old=cfg.fav;if(f){cfg.fav=old.filter((_,i)=>i!==x);[...opened].filter(o=>o[0]==='f').forEach(o=>opened.delete(o))}else cfg.fav=[...old,r];putC();render();toast(tr(f?'unfavOk':'favOk'),()=>{cfg.fav=old;putC()})}
+  else if(b.dataset.a==='miss'){r.manca.forEach(toList);render();toast(tr('missOk'))}
   else openC(r)};
 let cook=[];
 function openC(r){cook=r.usa.filter(u=>u.id&&items.has(u.id)&&items.get(u.id).u!=='liv').map(u=>({id:u.id,q:u.q||0}));
-  if(!cook.length){toast('Nessuna quantità da scalare');return}
-  $('#cL').innerHTML=cook.map((c,x)=>{const i=items.get(c.id);return'<label class="pv"><span>'+esc(i.n)+'<br><small style="color:var(--mute)">ne hai '+esc(qtx(i))+'</small></span><input inputmode="decimal" data-x="'+x+'" value="'+esc(String(r2(c.q)).replace('.',','))+'" aria-label="Usato in '+esc(i.u)+'"></label>'}).join('');$('#dC').showModal()}
-$('#fC').onsubmit=e=>{e.preventDefault();const old=[];$$('#cL input').forEach(n=>{const i=items.get(cook[+n.dataset.x].id),v=num(n.value);if(!i||!(v>0))return;old.push(i);setQ(i,Math.max(0,r2(i.q-v)))});$('#dC').close();render();if(old.length)toast('Scorte aggiornate',()=>old.forEach(put))};
+  if(!cook.length){toast(tr('useNone'));return}
+  $('#cL').innerHTML=cook.map((c,x)=>{const i=items.get(c.id);return'<label class="pv"><span>'+esc(i.n)+'<br><small>'+esc(tr('have',qtx(i)))+'</small></span><input inputmode="decimal" data-x="'+x+'" value="'+esc(dec(r2(c.q)))+'" aria-label="'+esc(i.n+'. '+tr('usedIn',T[lg].units[i.u]))+'"></label>'}).join('');$('#dC').showModal()}
+$('#fC').onsubmit=e=>{e.preventDefault();const old=[];$$('#cL input').forEach(n=>{const i=items.get(cook[+n.dataset.x].id),v=num(n.value);if(!i||!(v>0))return;old.push(i);setQ(i,Math.max(0,r2(i.q-v)))});$('#dC').close();render();if(old.length)toast(tr('stockOk'),()=>old.forEach(put))};
 
-// ---- azioni sulle scorte
+/* ---------- 9. Actions on the stock ---------- */
 function setQ(i,q){const n={...i,q};if(!low(n))n.skip=false;put(n);return n}
-$('#list').onclick=e=>{if(e.target.id==='nof'){filC='';render();return}const r=e.target.closest('.it');if(!r)return;const i=items.get(r.dataset.id),b=e.target.closest('[data-d]');if(!i)return;
-  if(b){const d=+b.dataset.d,was=inList(i),n=setQ(i,i.u==='liv'?Math.max(0,Math.min(4,i.q+d)):Math.max(0,r2(i.q+d*STEP[i.u])));render();if(!was&&inList(n))toast(i.n+': aggiunto alla lista')
+$('#list').onclick=e=>{if(e.target.closest('#e1'))return openB();if(e.target.closest('#nof')){filC='';render();return}
+  const r=e.target.closest('.it');if(!r)return;const i=items.get(r.dataset.id),b=e.target.closest('[data-d]');if(!i)return;
+  if(b){const d=+b.dataset.d,was=inList(i),n=setQ(i,i.u==='liv'?Math.max(0,Math.min(4,i.q+d)):Math.max(0,r2(i.q+d*STEP[i.u])));
+    // same row, same place: only its numbers change, so the list does not jump under the finger
+    const keep=[...$$('#list .it')].map(x=>x.dataset.id);render();keepOrder(keep);if(!was&&inList(n))toast(tr('onOk',i.n));
     const g=$('#list [data-id="'+CSS.escape(i.id)+'"] [data-d="'+d+'"]');if(g)g.focus({preventScroll:true})}
-  else openI(i)};
-$('#list').onchange=e=>{const i=items.get(e.target.dataset.mv);if(!i)return;const c=e.target.value;setCat(i,c)};
-function setCat(i,c){const old=cfg.cats,z={...i,c};put(z);const x=learn(i.n,c);render();toast(learnt(i.n,c,x),()=>{put(i);cfg.cats=old;putC()})}
+  else if(e.target.closest('.n'))openI(i)};
+function keepOrder(ids){let moved=false;const pos=new Map(ids.map((x,i)=>[x,i]));let run=[];const done=()=>{if(run.length>1){const after=run[run.length-1].nextSibling,p=run[0].parentNode,s=[...run].sort((a,b)=>(pos.get(a.dataset.id)??1e9)-(pos.get(b.dataset.id)??1e9));if(s.some((n,i)=>n!==run[i])){moved=true;s.forEach(n=>p.insertBefore(n,after))}}run=[]};
+  if(filC)return;for(const n of [...$('#list').children]){if(n.classList.contains('it'))run.push(n);else done()}done();if(moved)$('#list')._h=''}
+$('#list').onchange=e=>{const i=items.get(e.target.dataset.mv);if(i)setCat(i,e.target.value)};
+function setCat(i,c){const old=cfg.cats,all=new Map(items),z={...i,c};put(z);const x=learn(i.n,c);render();toast(tr('learnt',i.n,ctn(c),x),()=>{items=all;cfg.cats=old;store()})}
 $('#pl').onclick=e=>{const b=e.target.closest('button');if(b){fil=fil===b.dataset.l?'':b.dataset.l;filC='';render()}};
+$('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go==='spesa')go('spesa');else $('#soon').scrollIntoView({block:'start',behavior:'smooth'})};
+$('#soon').onclick=e=>{const b=e.target.closest('[data-id]');if(b)openI(items.get(b.dataset.id))};
+$('#grb').onclick=e=>{const b=e.target.closest('.bar');if(!b)return;filC=filC===b.dataset.c?'':b.dataset.c;fil='';render();if(filC)$('#nof').scrollIntoView({block:'start',behavior:'smooth'})};
 $('#q').oninput=render;
 function toList(t){t=t.trim();if(!t)return;const p=parse1(t),x=[...items.values()].find(i=>i.n.toLowerCase()===p.n.toLowerCase());
   if(x){const v=p.h&&x.u!=='liv'?toU(p.q,p.u,x.u):null,o={...x,want:true,skip:false};delete o.got;if(v>0)o.b=r2(v);put(o)}
   else{const o={id:uid(),n:p.n,l:p.l,u:p.u,q:0,m:p.h&&p.u!=='liv'&&p.q<=MIN[p.u]?0:MIN[p.u],s:'',want:true};if(p.h)o.b=p.q;put(o)}}
-$('#ladd').onsubmit=e=>{e.preventDefault();if(!ready)return;split($('#lnew').value).forEach(toList);$('#lnew').value='';render()};
-$('#shop').onclick=e=>{  if(e.target.id==='cl')return copy([...items.values()].filter(inList).map(i=>'- '+i.n+(i.u==='liv'?'':' ('+fm(buyQ(i))+' '+i.u+')')).join('\n'),'Lista copiata');
+$('#ladd').onsubmit=e=>{e.preventDefault();split($('#lnew').value).forEach(toList);$('#lnew').value='';render()};
+$('#shop').onclick=e=>{if(e.target.closest('#cl'))return copy([...items.values()].filter(inList).map(i=>'- '+i.n+(i.u==='liv'?'':' ('+fm(buyQ(i))+' '+unt(i.u,buyQ(i))+')')).join('\n'),tr('listOk'));
   const r=e.target.closest('.it');if(!r)return;const i=items.get(r.dataset.id);if(!i)return;const b=e.target.closest('[data-d]');
-  if(b)put({...i,b:Math.max(STEP[i.u],r2(buyQ(i)+b.dataset.d*(i.u==='g'||i.u==='ml'?100:STEP[i.u])))});
-  else if(e.target.closest('.x')){put({...i,want:false,skip:true});render();toast(i.n+': tolto dalla lista',()=>put(i));return}
-  else if(e.target.closest('.n')){openI(i);return}
-  else if(e.target.classList.contains('ck')){i.got&&!inList(i)?unbuy(i):buy(i);return}else return;render()};
-// niente ridisegno qui: su iPhone chiuderebbe il calendario mentre si sceglie
+  if(b){put({...i,b:Math.max(STEP[i.u],r2(buyQ(i)+b.dataset.d*(i.u==='g'||i.u==='ml'?100:STEP[i.u])))});render();const g=$('#shop [data-id="'+CSS.escape(i.id)+'"] [data-d="'+b.dataset.d+'"]');if(g)g.focus({preventScroll:true})}
+  else if(e.target.closest('.x')){put({...i,want:false,skip:true});render();toast(tr('offOk',i.n),()=>put(i))}
+  else if(e.target.closest('.n'))openI(i);
+  else if(e.target.classList.contains('ck'))i.got&&!inList(i)?unbuy(i):buy(i)};
+// no redraw here: on iPhone it would close the calendar while choosing
 $('#shop').onchange=e=>{const i=items.get(e.target.dataset.s);if(i)put({...i,s:e.target.value})};
-function buy(i){const a=i.u==='liv'?4:buyQ(i),n={...i,q:i.u==='liv'?4:r2(i.q+a),s:i.q>0&&i.s&&days(i)>=0?i.s:'',want:false,got:{d:today(),a,p:i.q,s:i.s||''}};n.skip=low(n);put(n);render();toast(i.n+': '+(i.u==='liv'?'pieno':'+'+fm(a)+' '+i.u)+' nelle scorte',()=>put(i))}
-function unbuy(i){const g=i.got,n={...i,q:i.u==='liv'?g.p:Math.max(0,r2(i.q-g.a)),s:g.s||i.s||'',want:true,skip:false};delete n.got;put(n);render();toast(i.n+': rimesso in lista')}
-$('#nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;rerr='';render();scrollTo(0,0);
-  if(view==='ricette'&&!inC&&cfg.auto&&key()&&avail().length>=3&&(!cfg.last||cfg.last.d!==today()))generate()};
+function buy(i){const a=i.u==='liv'?4:buyQ(i),n={...i,q:i.u==='liv'?4:r2(i.q+a),s:i.q>0&&i.s&&days(i)>=0?i.s:'',want:false,got:{d:today(),a,p:i.q,s:i.s||''}};n.skip=low(n);put(n);render();toast(tr('toStock',i.n,i.u==='liv'?tr('full'):'+'+fm(a)+' '+unt(i.u,a)),()=>put(i))}
+function unbuy(i){const g=i.got,n={...i,q:i.u==='liv'?g.p:Math.max(0,r2(i.q-g.a)),s:g.s||i.s||'',want:true,skip:false};delete n.got;put(n);render();toast(tr('backOk',i.n))}
+function go(v){view=v;rerr='';render();scrollTo(0,0);
+  if(v==='ricette'&&cfg.auto&&key()&&avail().length>=3&&(!cfg.last||cfg.last.d!==today()))generate()}
+$('#nav').onclick=e=>{const b=e.target.closest('[data-v]');if(b)go(b.dataset.v)};
+$('#fab').onclick=()=>{if(view==='spesa'){scrollTo(0,0);$('#lnew').focus()}else openI()};
 
-// ---- scheda prodotto
-let iL='dispensa',touched=false,cT=false,mT=false,sX=false;$('#iM').oninput=()=>mT=true;
-$('#iC').innerHTML=Object.entries(CT).map(([k,v])=>'<option value="'+k+'">'+v[0]+'</option>').join('');$('#iC').onchange=()=>cT=true;
-$('#iV').innerHTML=LV.map((l,i)=>'<option value="'+i+'">'+l+'</option>').join('');
-function drawL(){$('#iL').innerHTML=Object.entries(PL).map(([k,v])=>'<button type="button" data-l="'+k+'" aria-pressed="'+(k===iL)+'">'+v+'</button>').join('');$('#iCw').hidden=iL==='lavare';drawS()}
+/* ---------- 10. Product sheet ---------- */
+let iL='dispensa',touched=false,cT=false,mT=false,sX=false;$('#iM').oninput=()=>mT=true;$('#iC').onchange=()=>cT=true;
+function drawL(){$('#iL').innerHTML=PLK.map(k=>'<button type="button" data-l="'+k+'" aria-pressed="'+(k===iL)+'">'+art(k,.62)+tr('pl')[k]+'</button>').join('');$('#iCw').hidden=iL==='lavare';drawS()}
 function drawS(){const f=iL!=='lavare',y=f&&(sX||!!$('#iS').value||wExp($('#iN').value,iL));$('#iSw').hidden=!y;$('#iSb').hidden=!f||y}
 $('#iSb').onclick=()=>{sX=true;drawS();$('#iS').focus()};
 function drawU(){const v=$('#iU').value==='liv';$('#iQw').hidden=$('#iMw').hidden=v;$('#iVw').hidden=!v}
-function openI(i){if(!ready)return;edit=i||null;touched=!!i;cT=mT=sX=false;$('#iC').value=i?cat(i):filC||'altro';const c=v=>String(v??'').replace('.',',');iL=i?i.l:fil||'frigo';$('#iT').textContent=i?'Modifica':'Nuovo prodotto';$('#iN').value=i?i.n:'';$('#iU').value=i?i.u:'pz';$('#iQ').value=i?c(i.q):'1';$('#iV').value=i&&i.u==='liv'?i.q:4;$('#iM').value=i?c(i.m):'1';$('#iS').value=i?i.s||'':'';$('#iE').textContent='';$('#iD').hidden=!i;$('#iB').hidden=!!i;drawL();drawU();$('#dI').showModal();if(!i)$('#iN').focus()}
-const setU=u=>{$('#iU').value=u;$('#iQ').value=String(DQ[u]).replace('.',',');$('#iM').value=String(MIN[u]).replace('.',',');drawU()};
+function openI(i){edit=i||null;touched=!!i;cT=mT=sX=false;$('#iC').value=i?cat(i):filC||'altro';iL=i?i.l:fil||'frigo';$('#iT').textContent=tr(i?'edit':'newProd');$('#iN').value=i?i.n:'';$('#iU').value=i?i.u:'pz';$('#iQ').value=i?dec(i.q):'1';$('#iV').value=i&&i.u==='liv'?lvl(i.q):4;$('#iM').value=i?dec(i.m):'1';$('#iS').value=i?i.s||'':'';$('#iE').textContent='';$('#iD').hidden=!i;$('#iB').hidden=!!i;drawL();drawU();$('#dI').showModal();$('#dI').scrollTop=0;if(!i)$('#iN').focus();else document.activeElement.blur()}
+const setU=u=>{$('#iU').value=u;$('#iQ').value=dec(DQ[u]);$('#iM').value=dec(MIN[u]);drawU()};
 $('#iN').oninput=()=>{drawS();if(!cT&&!(edit&&edit.c))$('#iC').value=gcat($('#iN').value);if(touched)return;const n=$('#iN').value;if(n.length<3)return;const g=guess(n);if(!fil)iL=g.l;setU(g.u);drawL()};
 $('#iL').onclick=e=>{const b=e.target.closest('button');if(b){iL=b.dataset.l;touched=true;drawL()}};
 $('#iU').onchange=()=>{touched=true;setU($('#iU').value)};$('#iQ').oninput=()=>touched=true;
 $('#fI').onsubmit=e=>{e.preventDefault();const n=$('#iN').value.trim(),u=$('#iU').value,q=u==='liv'?+$('#iV').value:num($('#iQ').value),m0=u==='liv'?1:num($('#iM').value||'0'),m=!edit&&!mT&&u!=='liv'&&q>0&&q<=m0?0:m0;
-  if(!n||!(q>=0)||!(m>=0)){$('#iE').textContent=!n?'Scrivi il nome.':'Le quantità devono essere numeri, per esempio 1,5.';return}
-  const o={...(edit||{id:uid()}),n,l:iL,u,q:r2(q),m,s:iL==='lavare'?'':$('#iS').value};const lc=iL!=='lavare'&&cT?$('#iC').value:'';if(lc)o.c=lc;if(iL==='lavare')delete o.c;if(edit&&edit.u!==u)delete o.b;if(!low(o))o.skip=false;put(o);const x=lc?learn(n,lc):0;$('#dI').close();render();toast(lc?learnt(n,lc,x):'Salvato')};
-$('#iD').onclick=()=>{const i=edit;del(i.id);$('#dI').close();render();toast(i.n+': eliminato',()=>put(i))};
-$('#fab').onclick=()=>openI();$('#toB').onclick=()=>{$('#dI').close();openB()};
+  if(!n||!(q>=0)||!(m>=0)){$('#iE').textContent=tr(!n?'noName':'noNum');(n?$('#iQ'):$('#iN')).focus();return}
+  const o={...(edit||{id:uid()}),n,l:iL,u,q:r2(q),m,s:iL==='lavare'?'':$('#iS').value};const lc=iL!=='lavare'&&cT?$('#iC').value:'';if(lc)o.c=lc;if(iL==='lavare')delete o.c;if(edit&&edit.u!==u)delete o.b;if(!low(o))o.skip=false;put(o);const x=lc?learn(n,lc):0;$('#dI').close();render();toast(lc?tr('learnt',n,ctn(lc),x):tr('saved'))};
+$('#iD').onclick=()=>{const i=edit;items.delete(i.id);store();$('#dI').close();render();toast(tr('gone',i.n),()=>put(i))};
+$('#toB').onclick=()=>{const n=$('#iN').value;$('#dI').close();openB();if(n&&!$('#bT').value){$('#bT').value=n;drawB()}};
+$('#toI').onclick=()=>{$('#dB').close();openI()};
 $$('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $$('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
 
-// ---- elenco
+/* ---------- 11. Reading a typed or dictated list ---------- */
 const UW={pz:'pz',pezzi:'pz',pezzo:'pz',g:'g',gr:'g',grammi:'g',etti:'hg',etto:'hg',kg:'kg',chili:'kg',chilo:'kg',ml:'ml',cl:'cl',l:'l',lt:'l',litri:'l',litro:'l',conf:'conf',confezioni:'conf',confezione:'conf',pacchi:'conf',pacco:'conf',pacchetti:'conf',bottiglie:'conf',bottiglia:'conf',barattoli:'conf',barattolo:'conf',scatole:'conf',scatola:'conf',scatolette:'conf',scatoletta:'conf',lattina:'conf',pacchetto:'conf',busta:'conf',buste:'conf',cucchiaio:'cu',cucchiai:'cu',cucchiaino:'ci',cucchiaini:'ci',bicchiere:'bi',bicchieri:'bi',lattine:'conf',vasetti:'pz',vasetto:'pz'};
-const W=Object.keys(UW).sort((a,b)=>b.length-a.length).join('|'),A=new RegExp('^(\\d+(?:[.,]\\d+)?)\\s*(?:('+W+')\\b\\.?)?\\s*(?:di\\s+|d[\'’])?(.+)$','i'),Z=new RegExp('^(.+?)[\\s:x]+(\\d+(?:[.,]\\d+)?)\\s*('+W+')?\\.?$','i');
+Object.assign(UW,{pc:'pz',pcs:'pz',piece:'pz',pieces:'pz',gram:'g',grams:'g',kilo:'kg',kilos:'kg',liter:'l',liters:'l',litre:'l',litres:'l',oz:'oz',ounce:'oz',ounces:'oz',lb:'lb',lbs:'lb',pound:'lb',pounds:'lb',pack:'conf',packs:'conf',packet:'conf',packets:'conf',package:'conf',packages:'conf',bottle:'conf',bottles:'conf',jar:'conf',jars:'conf',can:'conf',cans:'conf',tin:'conf',tins:'conf',box:'conf',boxes:'conf',bag:'conf',bags:'conf',carton:'conf',cartons:'conf',tbsp:'cu',tablespoon:'cu',tablespoons:'cu',tsp:'ci',teaspoon:'ci',teaspoons:'ci',glass:'bi',glasses:'bi',cup:'cp',cups:'cp'});
+const W=Object.keys(UW).sort((a,b)=>b.length-a.length).join('|'),A=new RegExp('^(\\d+(?:[.,]\\d+)?)\\s*(?:('+W+')\\b\\.?)?\\s*(?:di\\s+|d[\'’]|of\\s+)?(.+)$','i'),Z=new RegExp('^(.+?)[\\s:x]+(\\d+(?:[.,]\\d+)?)\\s*('+W+')?\\.?$','i');
 let ovr={},ovc={},ovd={},bulk=[];
-const NW={un:1,uno:1,una:1,due:2,tre:3,quattro:4,cinque:5,sei:6,mezzo:.5,mezza:.5},SM={cl:['ml',10],hg:['g',100],cu:['ml',15],ci:['ml',5],bi:['ml',200]};
+const NW={un:1,uno:1,una:1,due:2,tre:3,quattro:4,cinque:5,sei:6,mezzo:.5,mezza:.5,a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6,half:.5},SM={cl:['ml',10],hg:['g',100],cu:['ml',15],ci:['ml',5],bi:['ml',200],cp:['ml',240],oz:['g',28.35],lb:['g',453.6]};
 const split=t=>t.split(/\n|;|,(?!\d)/).map(s=>s.replace(/^[\s\-•*]+/,'').trim()).filter(Boolean);
-function parse1(s){s=s.replace(/^un['’]\s*/i,'1 ').replace(/^(un[oa]?|due|tre|quattro|cinque|sei|mezz[oa])\s+/i,(_,w)=>NW[w.toLowerCase()]+' ').replace(/^(?:\d+(?:[.,]\d+)?\s*)?porzion[ei]\s+(?:di\s+|d['’])?/i,'');
+function parse1(s){s=s.replace(/^un['’]\s*/i,'1 ').replace(/^half an? /i,'half ').replace(/^(un[oa]?|due|tre|quattro|cinque|sei|mezz[oa]|an?|one|two|three|four|five|six|half)\s+(?=\S)/i,(_,w)=>NW[w.toLowerCase()]+' ').replace(/^(?:\d+(?:[.,]\d+)?\s*)?(?:porzion[ei]\s+(?:di\s+|d['’])?|servings?\s+(?:of\s+)?)/i,'');
   let n=s,q=NaN,w='',m;if(m=s.match(A)){q=num(m[1]);w=m[2]||'';n=m[3]}else if(m=s.match(Z)){n=m[1];q=num(m[2]);w=m[3]||''}
   n=n.trim();n=n[0].toUpperCase()+n.slice(1);const g=guess(n),h=!isNaN(q);let u=w?UW[w.toLowerCase()]:'';if(SM[u]){q*=SM[u][1];u=SM[u][0]}
   if(!u)u=!h?g.u:q>=20&&g.l!=='lavare'?(g.u==='l'?'ml':'g'):g.u==='conf'?'conf':g.u==='l'&&q<=6?'l':'pz';if(!h)q=DQ[u];
   return{n,q:r2(q),u,l:g.l,h}}
 const parseB=t=>split(t).map(s=>{const{h,...i}=parse1(s);return{...i,l:ovr[i.n.toLowerCase()]||i.l}});
 const toU=(q,u,v)=>{const k={g:['g',1],kg:['g',1000],ml:['ml',1],l:['ml',1000]};return u===v?q:k[u]&&k[v]&&k[u][0]===k[v][0]?q*k[u][1]/k[v][1]:null};
-function drawB(){bulk=parseB($('#bT').value);$('#bS').disabled=!bulk.length;$('#bS').textContent=bulk.length?'Aggiungi '+bulk.length+(bulk.length===1?' prodotto':' prodotti'):'Aggiungi';
-  $('#bP').innerHTML=bulk.map((i,x)=>{const k=i.n.toLowerCase();return'<div class="pb"><span><b>'+esc(i.n)+'</b> '+esc(qtx(i))+'</span><select data-x="'+x+'" aria-label="Posto di '+esc(i.n)+'">'+Object.entries(PL).map(([k,v])=>'<option value="'+k+'"'+(k===i.l?' selected':'')+'>'+v+'</option>').join('')+'</select>'+(i.l==='lavare'?'':'<select data-c="'+x+'" aria-label="Categoria di '+esc(i.n)+'">'+opt(ovc[k]||gcat(i.n))+'</select>')+(wExp(i.n,i.l)?'<label class="dt">Scade il<input type="date" data-s="'+x+'" value="'+esc(ovd[k]||'')+'"></label>':'')+'</div>'}).join('')}
+function drawB(){bulk=parseB($('#bT').value);$('#bS').disabled=!bulk.length;$('#bS').textContent=bulk.length?tr('addN',bulk.length):tr('add');
+  $('#bP').innerHTML=bulk.map((i,x)=>{const k=i.n.toLowerCase();return'<div class="pb"><span><b>'+esc(i.n)+'</b> '+esc(qtx(i))+'</span><select data-x="'+x+'" aria-label="'+esc(tr('placeOf',i.n))+'">'+opts(tr('pl'),i.l)+'</select>'+(i.l==='lavare'?'':'<select data-c="'+x+'" aria-label="'+esc(tr('catOf',i.n))+'">'+opt(ovc[k]||gcat(i.n))+'</select>')+(wExp(i.n,i.l)?'<label class="dt">'+tr('expOn')+'<input type="date" data-s="'+x+'" value="'+esc(ovd[k]||'')+'"></label>':'')+'</div>'}).join('')}
 function openB(){ovr={};ovc={};ovd={};$('#dB').showModal();drawB();$('#bT').focus()}
 $('#bT').oninput=drawB;$('#bP').onchange=e=>{const t=e.target,d=t.dataset;if(d.s!==undefined)ovd[bulk[+d.s].n.toLowerCase()]=t.value;else if(d.c!==undefined)ovc[bulk[+d.c].n.toLowerCase()]=t.value;else{ovr[bulk[+d.x].n.toLowerCase()]=t.value;drawB()}};
-$('#fB').onsubmit=e=>{e.preventDefault();if(!ready)return;bulk.forEach(b=>{const sd=wExp(b.n,b.l)&&ovd[b.n.toLowerCase()]||'';const x=[...items.values()].find(i=>i.n.toLowerCase()===b.n.toLowerCase()&&(i.u===b.u||i.q<=0));
+$('#fB').onsubmit=e=>{e.preventDefault();bulk.forEach(b=>{const sd=wExp(b.n,b.l)&&ovd[b.n.toLowerCase()]||'';const x=[...items.values()].find(i=>i.n.toLowerCase()===b.n.toLowerCase()&&(i.u===b.u||i.q<=0));
   if(x)put({...x,u:b.u,m:x.u===b.u?x.m:MIN[b.u],q:b.u==='liv'?b.q:r2(x.q+b.q),s:x.q>0&&x.s&&days(x)>=0?(sd&&sd<x.s?sd:x.s):sd,want:false,skip:false});else{const m=MIN[b.u];put({id:uid(),...b,m:b.u!=='liv'&&b.q<=m?0:m,s:sd})}});
-  bulk.forEach(b=>{const c=ovc[b.n.toLowerCase()];if(c&&b.l!=='lavare')learn(b.n,c)});const n=bulk.length;$('#bT').value='';$('#dB').close();fil=filC='';render();toast(n+(n===1?' prodotto inserito':' prodotti inseriti'))};
+  bulk.forEach(b=>{const c=ovc[b.n.toLowerCase()];if(c&&b.l!=='lavare')learn(b.n,c)});const n=bulk.length;$('#bT').value='';$('#dB').close();fil=filC='';render();toast(tr('bulkOk',n))};
 
-// ---- conta un piatto. Valori medi per 100 g: [regola, nome, g a pezzo o confezione, kcal, proteine, carboidrati, grassi, g per ml]
+/* ---------- 12. Count a dish ----------
+   Average values per 100 g: [rule, name, g per piece or pack, kcal, protein, carbs, fat, g per ml] */
 const N=[[/tonno.*(natural|acqua)/,'tonno al naturale sgocciolato',56,103,25.1,0,.3],[/tonno.*fresc/,'tonno fresco',150,144,23,0,5],[/tonno/,'tonno sott’olio sgocciolato',56,192,25.2,0,10.1],[/sgombro/,'sgombro sott’olio',90,205,24,0,12],[/salmone.*affum/,'salmone affumicato',100,180,22,1,10],[/salmone/,'salmone',150,205,20,0,13.5],[/gamber/,'gamberi',100,85,18,1,1],[/merluzz|platessa|orata|branzino|sogliola/,'pesce bianco',150,90,18,0,1.8],
 [/soia.*(salsa)|salsa di soia|shoyu|tamari/,'salsa di soia',0,53,8.1,4.9,.6,1.07],[/tofu/,'tofu',125,120,13,2,7],[/latte di soia|bevanda di soia/,'bevanda di soia',0,40,3.3,2.5,1.8],
 [/pollo/,'petto di pollo, a crudo',150,105,23,0,1.2],[/tacchino/,'tacchino, a crudo',150,107,24,0,1.2],[/macinato|hamburger/,'macinato di manzo, a crudo',100,190,20,0,12],[/manzo|bistecc|vitell/,'manzo magro, a crudo',150,130,22,0,4.5],[/maiale|lonza/,'maiale magro, a crudo',150,150,21,0,7],[/prosciutto crudo/,'prosciutto crudo',15,250,26,0,16],[/prosciutt/,'prosciutto cotto',20,190,19,1,12],[/bresaola/,'bresaola',10,151,32,0,2.5],[/speck/,'speck',15,300,28,1,21],[/pancetta|guanciale/,'pancetta',20,400,15,0,38],[/salam/,'salame',8,400,27,1,32],[/salsicc/,'salsiccia, a crudo',100,300,15,1,26],
@@ -425,50 +665,75 @@ const N=[[/tonno.*(natural|acqua)/,'tonno al naturale sgocciolato',56,103,25.1,0
 [/passata|pelati|polpa|sugo/,'pomodoro in conserva',400,28,1.4,4.7,.2],[/pomodor/,'pomodori',100,19,1,3.5,.2],[/zucchin/,'zucchine',200,14,1.3,1.4,.1],[/melanzan/,'melanzane',300,20,1.1,2.6,.4],[/peperon/,'peperoni',180,26,1,4.5,.3],[/carot/,'carote',80,39,1.1,7.6,.2],[/cipoll|porr|scalogn/,'cipolla',120,28,1,5.7,.1],[/\baglio/,'aglio',4,45,.9,8.4,.6],[/broccol|cavol/,'broccoli o cavolfiore',300,30,3,3,.4],[/spinac|bietol/,'spinaci',0,31,3.4,3,.7],[/insalat|lattug|rucola|radicchio/,'insalata',150,18,1.5,2.2,.3],[/\bfung/,'funghi',15,22,3,1,.3],[/\bmais\b/,'mais in scatola',150,85,2.8,16,1.3],[/avocado/,'avocado',150,190,2,2,18],[/cetriol|finocch|sedano/,'verdura fresca',150,15,1,2,.2],
 [/banan/,'banana',120,76,1.2,17,.3],[/\bmel[ae]\b/,'mela',160,50,.3,12,.1],[/\bper[ae]\b/,'pera',160,43,.3,9.5,.1],[/aranc|mandarin/,'agrumi',150,40,.8,8.5,.2],[/fragol|mirtill|lampon/,'frutti di bosco',0,35,.9,6,.4],
 [/\bolio/,'olio',0,899,0,0,99.9,.92],[/maionese/,'maionese',0,680,1.5,2,74],[/pesto\b/,'pesto',90,450,5,6,45],[/ketchup/,'ketchup',0,100,1.2,23,.2],[/miele/,'miele',0,304,.5,80,0,1.4],[/zucchero/,'zucchero',0,392,0,100,0,.85],[/noci\b|mandorl|nocciol|anacard/,'frutta secca',0,630,18,9,56],[/arachid/,'arachidi',0,600,27,11,49],[/cioccolat/,'cioccolato fondente',0,540,7,45,34],[/\bsale\b|\bpepe\b|acqua|spezie|origano|basilico|prezzemolo|menta|aceto/,'condimento',1,0,0,0,0]];
-const nut=n=>{const s=nz(n);return N.find(x=>x[0].test(s))};
+// Same rows, English names and rules: Italian name -> [English name, rule]
+const N_EN=Object.entries({
+'tonno al naturale sgocciolato':['tuna in water, drained',/tuna.*(water|brine)/],'tonno fresco':['fresh tuna',/fresh tuna|tuna steak/],'tonno sott’olio sgocciolato':['tuna in oil, drained',/tuna/],'sgombro sott’olio':['mackerel in oil',/mackerel/],'salmone affumicato':['smoked salmon',/smoked salmon|salmone.*affum/],'salmone':['salmon',/salmon/],'gamberi':['prawns',/prawn|shrimp/],'pesce bianco':['white fish',/\bcod\b|haddock|\bbass\b|bream|\bsole\b|white fish/],
+'salsa di soia':['soy sauce',/soya? sauce/],'tofu':['tofu',/tofu/],'bevanda di soia':['soy drink',/soya? (milk|drink)/],
+'petto di pollo, a crudo':['chicken breast, raw',/chicken/],'tacchino, a crudo':['turkey, raw',/turkey/],'macinato di manzo, a crudo':['beef mince, raw',/mince|ground beef|burger/],'manzo magro, a crudo':['lean beef, raw',/beef|steak|veal/],'maiale magro, a crudo':['lean pork, raw',/\bpork/],'prosciutto crudo':['cured ham',/prosciutto(?! cotto)|parma ham|cured ham/],'prosciutto cotto':['cooked ham',/\bham\b/],'bresaola':['bresaola',/bresaola/],'speck':['speck',/\bspeck\b/],'pancetta':['bacon',/bacon/],'salame':['salami',/salami/],'salsiccia, a crudo':['sausage, raw',/sausage/],
+'albume':['egg white',/egg whites?/],'uovo':['egg',/\beggs?\b(?! noodle)/],'parmigiano':['parmesan',/parmesan/],'pecorino':['pecorino',/pecorino/],'mozzarella':['mozzarella',/mozzarella/],'ricotta':['ricotta',/ricotta/],'feta':['feta',/\bfeta\b/],'yogurt greco 0%':['Greek yogurt 0%',/greek yogurt|yogurt greco|skyr/],'yogurt bianco intero':['plain yogurt',/yogurt/],
+'arachidi':['peanuts',/peanut/],'burro':['butter',/\bbutter\b/],'formaggio':['cheese',/cheese|cheddar/],
+'latte parzialmente scremato':['semi-skimmed milk',/^((semi[ -])?skimmed |whole )?milk\b/],'panna':['cream',/\bcream\b/],
+'riso cotto':['cooked rice',/(cooked|boiled) rice|rice.*(cooked|boiled)/],'riso, a crudo':['rice, dry',/\brice\b/],'gnocchi':['gnocchi',/gnocchi/],'couscous, a crudo':['couscous, dry',/couscous/],'pasta, a crudo':['pasta, dry',/pasta|spaghetti|macaroni/],'farro o orzo, a crudo':['spelt or barley, dry',/spelt|barley/],'quinoa, a crudo':['quinoa, dry',/quinoa/],'avena':['oats',/\boats?\b|oatmeal/],'piadina':['flatbread',/flatbread|\bwraps?\b|tortilla/],'fette biscottate':['rusks',/\brusks?\b/],'pane':['bread',/bread\b|\brolls?\b/],'cracker':['crackers',/cracker|breadstick/],'farina':['flour',/flour/],'patate':['potatoes',/potato/],
+'legumi secchi':['dried pulses',/dr(y|ied) (chickpeas?|beans?|lentils?)/],'ceci in scatola, sgocciolati':['canned chickpeas, drained',/chickpea/],'fagioli in scatola, sgocciolati':['canned beans, drained',/(?:^|(?!green)\b\w+ )beans?\b/],'lenticchie in scatola, sgocciolate':['canned lentils, drained',/lentil/],'piselli':['peas',/\bpeas\b/],
+'pomodoro in conserva':['canned tomatoes',/passata|(canned|chopped|tinned|peeled) tomato|tomato (sauce|puree)/],'ketchup':['ketchup',/ketchup/],'pomodori':['tomatoes',/tomato/],'zucchine':['zucchini',/zucchini|courgette/],'melanzane':['aubergine',/aubergine|eggplant/],'peperoni':['peppers',/peppers|(bell|red|yellow|green) pepper/],'carote':['carrots',/carrot/],'cipolla':['onion',/onion|leek|shallot/],'aglio':['garlic',/garlic/],'broccoli o cavolfiore':['broccoli or cauliflower',/broccoli|cauliflower|cabbage/],'spinaci':['spinach',/spinach|chard/],'insalata':['salad',/salad|lettuce|rocket|arugula|radicchio/],'funghi':['mushrooms',/mushroom/],'mais in scatola':['canned sweetcorn',/(?<!pop )\bcorn\b|sweetcorn/],'avocado':['avocado',/avocado/],'verdura fresca':['fresh vegetables',/cucumber|fennel|celery/],
+'banana':['banana',/banana/],'mela':['apple',/\bapples?\b/],'pera':['pear',/\bpears?\b/],'agrumi':['citrus fruit',/\boranges?\b|tangerine|clementine/],'frutti di bosco':['berries',/berry|berries/],
+'olio':['oil',/\boil\b/],'maionese':['mayonnaise',/mayo/],'pesto':['pesto',/pesto\b/],'miele':['honey',/honey/],'zucchero':['sugar',/sugar/],'frutta secca':['nuts',/walnut|almond|hazelnut|cashew|\bnuts\b/],'cioccolato fondente':['dark chocolate',/chocolate/],
+'condimento':['seasoning',/\bsalt\b|\bpepper\b|^water\b|spice|oregano|basil|parsley|\bmint\b|vinegar/]}).map(([k,v])=>[v[1],N.find(x=>x[1]===k),v[0]]);
+// cases where a word inside the name would mislead: rice vinegar is not rice, oat milk is not oats
+N_EN.unshift([/(almond|oat|rice|coconut|hazelnut|cashew) (milk|drink)/,null,''],[/vinegar|\baceto/,N[N.length-1],'seasoning']);
+const nut=n=>{const s=nz(n);if(/\baceto/.test(s))return N[N.length-1];const a=()=>N.find(x=>x[0].test(s)),b=()=>N_EN.find(x=>x[0].test(s))?.[1];return lg==='en'?b()||a():a()||b()};
+const nutN=x=>lg==='en'?(N_EN.find(e=>e[1]===x)||[0,0,x[1]])[2]:x[1];
 let dish=[];
 function calc(t){return split(t).map(s=>{const p=parse1(s),x=nut(p.n),o={...p,x:x||null,g:null};if(!x)return o;
   const free=x[3]===0;if(!p.h&&!free){if(!x[2])return o;o.q=1;o.u=x[2]===240||x[2]===400?'conf':'pz'}
   const v=o.u==='g'||o.u==='kg'?toU(o.q,o.u,'g'):o.u==='ml'||o.u==='l'?toU(o.q,o.u,'ml')*(x[7]||1):x[2]?o.q*x[2]:null;o.g=free?0:v;if(o.g!==null)o.v=[3,4,5,6].map(k=>x[k]*o.g/100);return o})}
-function drawD(){dish=calc($('#dT').value);const ok=dish.filter(d=>d.v),t=[0,1,2,3].map(k=>ok.reduce((a,d)=>a+d.v[k],0)),bad=dish.length-ok.length;
-  $('#dR').innerHTML=!dish.length?'':mac({kcal:t[0],proteine:t[1],carboidrati:t[2],grassi:t[3]},1,(bad?'totale parziale: '+(bad===1?'1 ingrediente non è contato':bad+' ingredienti non sono contati'):'totale del piatto'))+'<ul>'+dish.map(d=>'<li>'+esc(d.n)+(d.v?(d.g?': '+fm(Math.round(d.g))+' g, '+fm(Math.round(d.v[0]))+' kcal <span class="hint">('+esc(d.x[1])+')</span>':''):' <span class="hot">'+(d.x?'scrivi quanti grammi':'non lo conosco, non è contato')+'</span>')+'</li>').join('')+'</ul><p class="hint">Valori medi: per la precisione vale l’etichetta.</p>';
+function drawD(){dish=calc($('#dT').value);const ok=dish.filter(d=>d.v),s=[0,1,2,3].map(k=>ok.reduce((a,d)=>a+d.v[k],0)),bad=dish.length-ok.length;
+  $('#dR').innerHTML=!dish.length?'':mac({kcal:s[0],proteine:s[1],carboidrati:s[2],grassi:s[3]},1,bad?tr('part',bad):tr('total'))+'<ul>'+dish.map(d=>'<li>'+esc(d.n)+(d.v?(d.g?': '+fm(Math.round(d.g))+' g, '+fm(Math.round(d.v[0]))+' kcal <span class="hint">('+esc(nutN(d.x))+')</span>':''):' <span class="hot">'+tr(d.x?'grams':'unk')+'</span>')+'</li>').join('')+'</ul><p class="hint">'+tr('avg')+'</p>';
   $('#dG').disabled=!dish.length}
 $('#dT').oninput=drawD;
-// lo stesso alimento tra le scorte: prima il nome uguale, poi il più simile
+// The same food in the stock: first the same name, then the closest one
 function findI(d){const a=[...items.values()].filter(i=>food(i)&&i.q>0),n=d.n.toLowerCase();return a.find(i=>i.n.toLowerCase()===n)||a.find(i=>{const m=i.n.toLowerCase();return m.includes(n)||n.includes(m)})||(d.x&&a.find(i=>nut(i.n)===d.x))}
 $('#dG').onclick=()=>{const seen={},u=[];dish.forEach(d=>{const i=findI(d);if(!i)return;let v=toU(d.q,d.u,i.u);if(v===null&&i.u==='conf'&&d.u==='pz')v=d.q;if(v===null&&d.g&&(i.u==='g'||i.u==='kg'))v=toU(d.g,'g',i.u);if(seen[i.id])seen[i.id].q+=v||0;else u.push(seen[i.id]={id:i.id,q:v||0})});
-  if(!u.length){toast('Questi ingredienti non sono tra le scorte');return}openC({usa:u})};
+  if(!u.length){toast(tr('notIn'));return}openC({usa:u})};
 
-// ---- impostazioni e backup
-function drawC(){const L=cfg.cats||[];$('#sC').innerHTML=L.length?'<h2 style="margin-top:28px;font-size:20px">Categorie scelte da te</h2><p class="hint">Togline una per tornare a quella automatica.</p>'+L.map((x,i)=>'<div class="it"><span style="flex:1">'+esc(x.n)+': '+esc(CT[x.c][0].toLowerCase())+'</span><button type="button" class="x" data-f="'+i+'" aria-label="Dimentica '+esc(x.n)+'">✕</button></div>').join(''):''}
-$('#sC').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;const x=cfg.cats[+b.dataset.f];cfg.cats=cfg.cats.filter(y=>y!==x);items.forEach(i=>{if(i.c===x.c&&i.n.toLowerCase()===x.n.toLowerCase()){const z={...i};delete z.c;put(z)}});putC();drawC();render()};
-function openS(k){drawC();$('#sA').value=cfg.evita;$('#sB').value=cfg.base;$('#sG').hidden=inC;$('#sK').value=key();$('#sM').value=cfg.model;$('#sO').checked=cfg.auto;
-  $('#sI').textContent=inC?'I dati sono salvati nel tuo account Claude, visibili solo a te.':'I dati stanno solo su questo telefono. '+(cfg.bk?'Ultimo backup: '+cfg.bk.split('-').reverse().join('/')+'.':'Non hai ancora fatto un backup.');$('#dS').showModal();if(k)$('#sK').focus()}
-$('#gear').onclick=()=>openS();
-$('#fS').onsubmit=e=>{e.preventDefault();cfg.evita=$('#sA').value.trim();cfg.base=$('#sB').value.trim();if(!inC){cfg.model=$('#sM').value.trim()||'gemini-3.8-flash';cfg.auto=$('#sO').checked;try{const k=$('#sK').value.trim();k?localStorage.setItem(LK,k):localStorage.removeItem(LK)}catch(x){}}putC();$('#dS').close();rerr='';render();toast('Impostazioni salvate')};
-$('#ex').onclick=async()=>{const name='shelfie-'+today()+'.json',txt=JSON.stringify({app:'shelfie',cfg,items:[...items.values()]},null,1),bl=new Blob([txt],{type:'application/json'});let ok=false;
-  try{if(dls){await dls.save({filename:name,data:bl});ok=true}else if(!inC){const f=new File([bl],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})&&/iPhone|iPad|Android/.test(navigator.userAgent))await navigator.share({files:[f]});else{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;a.click()}ok=true}else{await navigator.clipboard.writeText(txt);ok=true}}catch(e){}
-  $('#dS').close();if(ok){cfg.bk=today();putC()}toast(ok?'Backup esportato':'Backup non esportato')};
-$('#im').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!ready)return;
-  try{const j=JSON.parse(await f.text());if(!Array.isArray(j.items))throw 0;const good=j.items.filter(i=>i&&i.n&&PL[i.l]&&STEP[i.u]&&isFinite(i.q)).map(i=>({...i,id:/^[\w-]+$/.test(i.id)?i.id:uid(),n:String(i.n),q:+i.q,m:+i.m||0,s:/^\d{4}-\d\d-\d\d$/.test(i.s)?i.s:''}));if(!good.length&&j.items.length)throw 0;
-    const old=[...items.values()],oc=cfg;const load=(a,c)=>{[...items.keys()].forEach(del);a.forEach(put);cfg=c;putC()};load(good,{...cfg,...j.cfg});$('#dS').close();render();toast(good.length+' prodotti importati',()=>load(old,oc))}
-  catch(x){$('#dS').close();toast('Questo file non è un backup di Shelfie')}};
-let tt,un;function toast(m,f){const t=$('#toast');t.firstChild.textContent=m;un=f;t.lastChild.hidden=!f;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,f?6000:2400)}
+
+/* ---------- 13. Settings, language and backup ---------- */
+function drawC(){const L=cfg.cats;$('#sC').innerHTML=L.length?'<h3>'+tr('cats')+'</h3><p class="hint">'+tr('catsP')+'</p>'+L.map((x,i)=>'<div class="it"><span class="ci" style="--c:var('+GR[CT[x.c]]+')">'+ic(x.c)+'</span><span style="flex:1">'+esc(x.n)+'<br><small class="hint">'+esc(ctn(x.c))+'</small></span><button type="button" class="x" data-f="'+i+'" aria-label="'+esc(tr('forget',x.n))+'">'+ic('x',1)+'</button></div>').join(''):''}
+$('#sC').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;const x=cfg.cats[+b.dataset.f];cfg.cats=cfg.cats.filter(y=>y!==x);items.forEach(i=>{if(i.c===x.c&&i.n.toLowerCase()===x.n.toLowerCase()){const z={...i};delete z.c;items.set(z.id,z)}});store();drawC();render()};
+function fillS(){drawC();$('#sA').value=cfg.evita;$('#sB').value=cfg.base;$('#sK').value=key();$('#sM').value=cfg.model;$('#sO').checked=cfg.auto;$('#sI').textContent=tr('bk1')+(cfg.bk?tr('bkLast',dat(cfg.bk)):tr('bk0'));$$('#sL button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lg))}
+function openS(k){fillS();$('#dS').showModal();$('#dS').scrollTop=0;if(k)$('#sK').focus();else document.activeElement.blur()}
+$('#gear').onclick=()=>openS();$('#fS').onsubmit=e=>e.preventDefault();
+// every field saves by itself
+$('#sA').oninput=e=>{cfg.evita=e.target.value.trim();putC()};$('#sB').oninput=e=>{cfg.base=e.target.value.trim();putC()};$('#sM').oninput=e=>{cfg.model=e.target.value.trim()||MODEL;putC()};$('#sO').onchange=e=>{cfg.auto=e.target.checked;putC()};
+$('#sK').oninput=e=>{const k=e.target.value.trim();try{k?localStorage.setItem(LK,k):localStorage.removeItem(LK)}catch(x){toast(tr('noMem'))}};
+$('#dS').onclose=()=>{rerr='';render()};
+function setLang(l){lg=T[l]?l:'it';document.documentElement.lang=lg;
+  $$('[data-t]').forEach(n=>n.textContent=tr(n.dataset.t));$$('[data-ph]').forEach(n=>n.placeholder=tr(n.dataset.ph));$$('[data-al]').forEach(n=>n.setAttribute('aria-label',tr(n.dataset.al)));
+  $('#iC').innerHTML=opts(T[lg].ct);$('#iU').innerHTML=opts(T[lg].units);$('#iV').innerHTML=opts({...T[lg].lv});$('#sB').placeholder=tr('base');drawD()}
+$('#sL').onclick=e=>{const b=e.target.closest('button');if(!b)return;const old=T[lg].base;setLang(b.dataset.lang);cfg.lang=lg;if(cfg.base===old)cfg.base=T[lg].base;putC();rerr='';render();fillS()};
+async function backup(){const name='shelfie-'+today()+'.json',bl=new Blob([JSON.stringify({app:'shelfie',cfg,items:[...items.values()]},null,1)],{type:'application/json'});let ok=false;
+  try{const f=new File([bl],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})&&(/iPhone|iPad|Android/.test(navigator.userAgent)||navigator.maxTouchPoints>1))await navigator.share({files:[f]});else{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}ok=true}catch(e){}
+  $('#dS').close();if(ok){cfg.bk=today();putC();render()}toast(tr(ok?'bkOk':'bkFail'))}
+$('#ex').onclick=$('#bke').onclick=backup;$('#bkx').onclick=()=>{cfg.bkn=today();putC();render()};
+$('#im').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const j=JSON.parse(await f.text());if(!Array.isArray(j.items))throw 0;const good=okItems(j.items);if(!good.length&&j.items.length)throw 0;
+    const old=items,oc=cfg;const load=(m,c)=>{items=m;cfg=c;setLang(c.lang);useP();store()};load(new Map(good.map(i=>[i.id,i])),okCfg(j.cfg));$('#dS').close();fil=filC='';render();toast(tr('impOk',good.length),()=>load(old,oc))}
+  catch(x){$('#dS').close();toast(tr('impNo'))}};
+let tt,un;function toast(m,f){const b=$('#toast');b.firstChild.textContent=m;un=f;b.lastChild.hidden=!f;b.hidden=false;clearTimeout(tt);tt=setTimeout(()=>b.hidden=true,f?6000:2400)}
 $('#toast button').onclick=()=>{if(un)un();un=null;$('#toast').hidden=true;render()};
 
-// ---- avvio
+/* ---------- 14. Start ---------- */
 $('#pers').onchange=$('#tempo').onchange=()=>{cfg.pers=$('#pers').value;cfg.tempo=$('#tempo').value;putC()};
 const useP=()=>{if(cfg.pers)$('#pers').value=cfg.pers;if(cfg.tempo)$('#tempo').value=cfg.tempo};
-const loadL=()=>{try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){cfg={...cfg,...j.cfg};items=new Map(j.items.map(i=>[i.id,i]))}}catch(e){}};
-const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({view,t:$('#bT').value,p:$('#dT').value}));
-const h0=hot&&hot.data;if(h0&&h0.view){view=h0.view;$('#bT').value=h0.t||'';$('#dT').value=h0.p||'';drawD()}
-if(!inC){loadL();useP();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}
-render();
-if(inC)(async()=>{window.claude.use('sample').then(s=>{sample=s;render()});window.claude.use('downloads').then(d=>dls=d);
-  const d=await window.claude.use('db');if(!d){loadL();ready=true;render();toast('Salvataggio online non disponibile: i dati restano solo qui');return}
-  db=d;const slow=setTimeout(()=>{if(!ready)$('#sum').textContent='Non riesco a leggere le scorte. Controlla la connessione.'},10000);
-  db.collection('items').onSnapshot(s=>{const m=new Map(s.docs.map(x=>[x.id,{...x.data(),id:x.id}]));pend.forEach((v,p)=>{if(p.startsWith('items/')){const id=p.slice(6);v===null?m.delete(id):m.set(id,v)}});items=m;if(!s.metadata.fromCache){ready=true;clearTimeout(slow)}render()},()=>{clearTimeout(slow);toast('Collegamento interrotto: ricarica la pagina')});
-  db.doc('cfg/main').onSnapshot(s=>{if(s.exists&&!pend.has('cfg/main')){cfg={...cfg,...JSON.parse(JSON.stringify(s.data()))};useP();render()}},()=>{})})();
+let raw=null,broken=false;try{raw=localStorage.getItem(LS)}catch(e){}
+// New install: the phone's language. Existing data without a language comes from version 1, in Italian.
+lg=raw?'it':/^it/i.test(navigator.language)?'it':'en';cfg.base=T[lg].base;
+if(raw)try{const j=JSON.parse(raw);cfg=okCfg(j.cfg);items=new Map(j.items.filter(i=>i&&i.id).map(i=>[i.id,i]))}catch(e){broken=true;try{localStorage.setItem(LS+'.copia',raw)}catch(x){}}
+else cfg.lang=lg;
+setLang(cfg.lang||lg);useP();render();if(broken)toast(tr('broken'));
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+addEventListener('storage',e=>{if(e.key===LS&&e.newValue)location.reload()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!document.querySelector('dialog[open]'))render()});
 }
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
